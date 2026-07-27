@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     llm_primary_model: str = "openai/gpt-5.1"
     llm_fallback_model: str = "gemini/gemini-2.5-flash"
 
+    # BYOK / free trial: pipeline runs allowed on house API keys per user.
+    trial_free_analyses: int = 2
+
     # Rate limiting (token bucket, per client IP)
     rate_limit_enabled: bool = True
     rate_limit_capacity: int = 60  # burst: max tokens in the bucket

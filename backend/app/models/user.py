@@ -13,13 +13,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, String
+from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
 
 if TYPE_CHECKING:
     from app.models.contract import Contract
+    from app.models.user_api_key import UserApiKey
 
 
 class User(Base):
@@ -39,11 +40,19 @@ class User(Base):
     plan: Mapped[str] = mapped_column(
         String(50), server_default="free", default="free", nullable=False
     )
+    # ClauseGuard-specific: pipeline runs consumed on house API keys.
+    # Server-side gate; the free-trial limit itself lives in config.
+    trial_analyses_used: Mapped[int] = mapped_column(
+        Integer, server_default="0", default=0, nullable=False
+    )
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     contracts: Mapped[list[Contract]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    api_keys: Mapped[list[UserApiKey]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 

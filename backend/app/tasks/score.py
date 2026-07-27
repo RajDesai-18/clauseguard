@@ -14,6 +14,7 @@ from app.services.clause_analyzer import analyze_clause
 from app.services.llm_client import LLMUnavailableError
 from app.services.progress import publish_progress_sync
 from app.services.semantic_cache import find_similar_clause
+from app.tasks._credentials import with_llm_credentials
 from app.tasks._session import get_sync_session
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,7 @@ ANALYSIS_DEGRADED_REASON = (
     soft_time_limit=60,
     time_limit=90,
 )
+@with_llm_credentials(source="clause_id")
 def analyze_one_clause_task(self, clause_id: str) -> dict:
     """Analyze a single clause for risk.
 

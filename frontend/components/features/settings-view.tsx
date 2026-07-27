@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-
+import { ApiKeysSection } from "@/components/features/api-keys-section";
 import { authClient } from "@/lib/auth-client";
 
 interface Props {
@@ -26,6 +26,7 @@ export function SettingsView({ initialName, email, image }: Props) {
 
       <ProfileSection initialName={initialName} email={email} image={image} />
       <SecuritySection />
+      <ApiKeysSection />
       <AppearanceSection />
       <DangerZoneSection />
     </div>

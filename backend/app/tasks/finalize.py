@@ -10,6 +10,7 @@ from app.models.clause import Clause
 from app.models.contract import Contract
 from app.services.embedding import generate_embeddings_batch
 from app.services.progress import publish_progress_sync
+from app.tasks._credentials import with_llm_credentials
 from app.tasks._session import get_sync_session
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ logger = logging.getLogger(__name__)
     soft_time_limit=120,
     time_limit=180,
 )
+@with_llm_credentials(source="contract_dict")
 def finalize_contract_task(self, redline_result: dict) -> dict:
     """Generate clause embeddings, persist, and mark the contract complete.
 

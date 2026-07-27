@@ -1,4 +1,5 @@
 import { UploadDropzone } from "@/components/features/upload-dropzone";
+import { TrialMeter } from "@/components/features/trial-meter";
 
 export default function UploadPage() {
   return (
@@ -12,6 +13,9 @@ export default function UploadPage() {
           ClauseGuard will parse the document, classify every clause, and return a risk breakdown
           with suggested redlines. The whole pass usually finishes in under a minute.
         </p>
+        <div className="mt-4">
+          <TrialMeter />
+        </div>
       </header>
 
       <UploadDropzone />
