@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { FileText, Upload as UploadIcon, X } from "lucide-react";
@@ -16,6 +16,7 @@ type State =
   | { kind: "idle" }
   | { kind: "selected"; file: File }
   | { kind: "uploading"; file: File }
+  | { kind: "trial-exhausted"; message: string }
   | { kind: "error"; message: string };
 
 export function UploadDropzone() {
@@ -89,6 +90,10 @@ export function UploadDropzone() {
       const response = await uploadContract(file);
       router.push(`/contract/${response.id}`);
     } catch (err) {
+      if (err instanceof ApiError && err.status === 402) {
+        setState({ kind: "trial-exhausted", message: err.message });
+        return;
+      }
       const message = err instanceof ApiError ? err.message : "Upload failed. Please try again.";
       setState({ kind: "error", message });
     }
@@ -123,7 +128,7 @@ export function UploadDropzone() {
             inputRef.current?.click();
           }
         }}
-        className={`relative flex min-h-[320px] cursor-pointer flex-col items-center justify-center rounded-sm border transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`ease-out-strong relative flex min-h-80 cursor-pointer flex-col items-center justify-center rounded-sm border transition-colors duration-150 ${
           isDragging
             ? "border-foreground bg-muted/60"
             : "border-border bg-card hover:border-foreground/60 hover:bg-muted/30"
@@ -139,7 +144,7 @@ export function UploadDropzone() {
         />
 
         <UploadIcon
-          className={`mb-6 size-8 transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`ease-out-strong mb-6 size-8 transition-colors duration-150 ${
             isDragging ? "text-foreground" : "text-muted-foreground"
           }`}
           strokeWidth={1.25}
@@ -153,6 +158,7 @@ export function UploadDropzone() {
       </div>
 
       {state.kind === "error" && <ErrorMessage message={state.message} />}
+      {state.kind === "trial-exhausted" && <TrialExhaustedNotice message={state.message} />}
     </div>
   );
 }
@@ -183,7 +189,7 @@ function FileSelected({
             type="button"
             onClick={onClear}
             aria-label="Remove file"
-            className="text-muted-foreground hover:text-foreground transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            className="text-muted-foreground hover:text-foreground ease-out-strong transition-colors duration-150"
           >
             <X className="size-5" strokeWidth={1.5} />
           </button>
@@ -195,7 +201,7 @@ function FileSelected({
           type="button"
           onClick={onSubmit}
           disabled={uploading}
-          className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display rounded-sm border px-5 py-2.5 text-[14px] font-medium transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display ease-out-strong rounded-sm border px-5 py-2.5 text-[14px] font-medium transition-colors duration-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {uploading ? "Uploading…" : "Analyze contract"}
         </button>
@@ -203,7 +209,7 @@ function FileSelected({
           <button
             type="button"
             onClick={onClear}
-            className="text-body-sm text-muted-foreground hover:text-foreground transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            className="text-body-sm text-muted-foreground hover:text-foreground ease-out-strong transition-colors duration-150"
           >
             Choose a different file
           </button>
@@ -218,6 +224,21 @@ function ErrorMessage({ message }: { message: string }) {
     <div className="border-destructive/40 bg-destructive/5 rounded-sm border px-4 py-3">
       <p className="text-caption text-destructive mb-1 font-mono uppercase">Upload error</p>
       <p className="text-body-sm text-foreground">{message}</p>
+    </div>
+  );
+}
+
+function TrialExhaustedNotice({ message }: { message: string }) {
+  return (
+    <div className="border-border bg-card rounded-sm border px-4 py-4">
+      <p className="text-caption text-muted-foreground mb-1 font-mono uppercase">Free trial used</p>
+      <p className="text-body-sm text-foreground mb-3">{message}</p>
+      <Link
+        href="/settings#api-keys"
+        className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display inline-block rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99]"
+      >
+        Add your API key
+      </Link>
     </div>
   );
 }

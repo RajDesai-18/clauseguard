@@ -11,6 +11,7 @@ from app.models.contract import Contract
 from app.services.clause_splitter import split_clauses
 from app.services.llm_client import LLMUnavailableError
 from app.services.progress import publish_progress_sync
+from app.tasks._credentials import with_llm_credentials
 from app.tasks._session import get_sync_session
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ SPLIT_DEGRADED_REASON = (
     soft_time_limit=120,
     time_limit=180,
 )
+@with_llm_credentials(source="contract_dict")
 def classify_clauses_task(self, parse_result: dict) -> dict:
     """Split parsed contract text into individual clauses.
 

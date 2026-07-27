@@ -91,6 +91,22 @@ export interface SearchResponse {
   groups: SearchContractGroup[];
 }
 
+export interface AccountUsage {
+  trial_analyses_used: number;
+  trial_analyses_limit: number;
+  has_openai_key: boolean;
+  has_gemini_key: boolean;
+}
+
+export type ApiKeyProvider = "openai" | "gemini";
+
+export interface ApiKeyInfo {
+  provider: ApiKeyProvider;
+  key_hint: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -283,14 +299,7 @@ export async function uploadContract(file: File): Promise<ContractUploadResponse
     throw new UnauthorizedError();
   }
   if (!res.ok) {
-    let detail = `Upload failed: ${res.statusText}`;
-    try {
-      const body = await res.json();
-      if (body?.detail) detail = body.detail;
-    } catch {
-      // ignore parse error, use default message
-    }
-    throw new ApiError(detail, res.status);
+    throw await parseApiError(res);
   }
 
   return res.json() as Promise<ContractUploadResponse>;
@@ -326,4 +335,50 @@ export async function searchClausesClient(query: string, limit?: number): Promis
   const params = new URLSearchParams({ q: query });
   if (limit) params.set("limit", String(limit));
   return requestClient<SearchResponse>(`/api/v1/search?${params.toString()}`);
+}
+
+export async function getAccountUsageClient(): Promise<AccountUsage> {
+  const res = await fetch(`${API_URL}/api/v1/account/usage`, {
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new UnauthorizedError();
+  if (!res.ok) throw await parseApiError(res);
+  return res.json() as Promise<AccountUsage>;
+}
+
+export async function listApiKeysClient(): Promise<ApiKeyInfo[]> {
+  const res = await fetch(`${API_URL}/api/v1/account/api-keys`, {
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new UnauthorizedError();
+  if (!res.ok) throw await parseApiError(res);
+  return res.json() as Promise<ApiKeyInfo[]>;
+}
+
+export async function saveApiKeyClient(
+  provider: ApiKeyProvider,
+  apiKey: string
+): Promise<ApiKeyInfo> {
+  const res = await fetch(`${API_URL}/api/v1/account/api-keys/${provider}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ api_key: apiKey }),
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new UnauthorizedError();
+  if (!res.ok) throw await parseApiError(res);
+  return res.json() as Promise<ApiKeyInfo>;
+}
+
+export async function deleteApiKeyClient(provider: ApiKeyProvider): Promise<void> {
+  const res = await fetch(`${API_URL}/api/v1/account/api-keys/${provider}`, {
+    method: "DELETE",
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (res.status === 401) throw new UnauthorizedError();
+  if (!res.ok && res.status !== 204) throw await parseApiError(res);
 }

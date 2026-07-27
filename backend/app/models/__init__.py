@@ -6,6 +6,7 @@ from app.models.clause import Clause
 from app.models.clause_template import ClauseTemplate
 from app.models.contract import Contract
 from app.models.user import User
+from app.models.user_api_key import UserApiKey
 
 __all__ = [
     "Account",
@@ -15,5 +16,6 @@ __all__ = [
     "Contract",
     "Session",
     "User",
+    "UserApiKey",
     "Verification",
 ]

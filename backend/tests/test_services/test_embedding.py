@@ -42,7 +42,7 @@ def test_generate_embedding_returns_vector():
     assert result == fake_vector
     mock_client.embeddings.create.assert_called_once_with(
         model=EMBEDDING_MODEL,
-        input="some clause text",
+        input=["some clause text"],
     )
 
 

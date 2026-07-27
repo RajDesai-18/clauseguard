@@ -10,6 +10,7 @@ from app.models.clause import Clause
 from app.models.contract import Contract
 from app.services.progress import publish_progress_sync
 from app.services.redline_generator import generate_redline
+from app.tasks._credentials import with_llm_credentials
 from app.tasks._session import get_sync_session
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ logger = logging.getLogger(__name__)
     soft_time_limit=60,
     time_limit=90,
 )
+@with_llm_credentials(source="clause_id")
 def generate_one_redline_task(self, clause_id: str) -> dict:
     """Generate a suggested redline for a single risky clause.
 
