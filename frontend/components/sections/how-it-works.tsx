@@ -24,7 +24,7 @@ const STEPS = [
   },
 ] as const;
 
-export function Process() {
+export function HowItWorks() {
   return (
     <section id="how" className="border-border border-b">
       <div className="mx-auto w-full max-w-[1400px] px-5 pt-[52px] pb-[56px] md:px-10 md:pt-[80px] md:pb-[88px] lg:px-14 xl:px-18 xl:pt-[104px] xl:pb-[110px]">

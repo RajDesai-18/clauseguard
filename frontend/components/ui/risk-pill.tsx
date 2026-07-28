@@ -1,25 +1,22 @@
-import type { ReactNode } from "react";
+type Level = "low" | "medium" | "high";
 
-type RiskLevel = "low" | "medium" | "high";
-
-const STYLES: Record<RiskLevel, string> = {
-  low: "bg-risk-low-soft text-risk-low",
-  medium: "bg-risk-med-soft text-risk-med",
-  high: "bg-risk-high-soft text-risk-high",
+const FILL: Record<Level, string> = {
+  low: "bg-risk-low text-risk-low-foreground",
+  medium: "bg-risk-med text-risk-med-foreground",
+  high: "bg-risk-high text-risk-high-foreground",
 };
 
-const LABELS: Record<RiskLevel, string> = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-};
-
-export function RiskPill({ level }: { level: RiskLevel }): ReactNode {
+/**
+ * Risk pill. One of the three sanctioned homes for risk colour, along
+ * with clause highlights and risk stat numbers. Filled base hue with
+ * --pill-fg, which is theme-invariant because the fill is too.
+ */
+export function RiskPill({ level }: { level: Level }) {
   return (
     <span
-      className={`text-caption inline-flex items-center rounded-sm px-2 py-0.5 font-mono uppercase ${STYLES[level]}`}
+      className={`${FILL[level]} inline-block px-2 py-[5px] font-mono text-[0.5625rem] leading-none font-medium tracking-[0.14em] uppercase`}
     >
-      {LABELS[level]}
+      {level}
     </span>
   );
 }

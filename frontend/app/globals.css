@@ -333,14 +333,16 @@
   color-scheme: light;
 
   /* Surfaces */
-  --background: #f7f5ef;
+  --background: #f8f4ea;
   --foreground: #141613;
-  --card: #fffefa;
+  --card: #fffdf6;
   --card-foreground: #141613;
-  --card-raised: #f2efe6;
+  --card-raised: #f2ece0;
   --popover: #fffefa;
   --popover-foreground: #141613;
-  --rail: #f0ede4;
+  --rail: #eee8da;
+  --border: rgba(20, 22, 19, 0.18);
+  --input: rgba(20, 22, 19, 0.18);
 
   /* Ink ladder. Light runs stronger at every step than dark:
      dark-on-light needs more weight for equal perceived contrast.
@@ -358,11 +360,11 @@
   /* Primary: inverted ink */
   --primary: #141613;
   --primary-foreground: #f7f5ef;
-  --secondary: #f2efe6;
+  --secondary: #f2ece0;
   --secondary-foreground: #141613;
-  --muted: #f2efe6;
+  --muted: #f2ece0;
   --muted-foreground: rgba(20, 22, 19, 0.5);
-  --accent: #f2efe6;
+  --accent: #f2ece0;
   --accent-foreground: #141613;
 
   /* Destructive: generic UI danger, deliberately off the risk scale
@@ -383,7 +385,7 @@
   --elevation-lg: 0 30px 70px rgba(20, 22, 19, 0.12);
 
   /* Paper / document surface */
-  --paper: #fffefa;
+  --paper: #fffdf6;
   --paper-foreground: #141613;
   --paper-rule: rgba(20, 22, 19, 0.14);
 
@@ -411,11 +413,11 @@
   --chart-5: rgba(20, 22, 19, 0.18);
 
   /* Rail */
-  --sidebar: #f0ede4;
+  --sidebar: #eee8da;
   --sidebar-foreground: #141613;
   --sidebar-primary: #141613;
   --sidebar-primary-foreground: #f7f5ef;
-  --sidebar-accent: #f2efe6;
+  --sidebar-accent: #f2ece0;
   --sidebar-accent-foreground: #141613;
   --sidebar-border: rgba(20, 22, 19, 0.14);
   --sidebar-ring: rgba(20, 22, 19, 0.24);
@@ -430,14 +432,16 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --background: #141613;
+  --background: #151410;
   --foreground: #f7f5ef;
-  --card: #1b1e1a;
+  --card: #1c1b16;
   --card-foreground: #f7f5ef;
-  --card-raised: #1e211c;
+  --card-raised: #201e18;
   --popover: #1b1e1a;
   --popover-foreground: #f7f5ef;
-  --rail: #111310;
+  --rail: #0d0c09;
+  --border: rgba(247, 245, 239, 0.16);
+  --input: rgba(247, 245, 239, 0.16);
 
   /* Ink ladder */
   --fg-2: rgba(247, 245, 239, 0.66);
@@ -453,11 +457,11 @@
   /* Primary: inverted ink */
   --primary: #f7f5ef;
   --primary-foreground: #141613;
-  --secondary: #1e211c;
+  --secondary: #201e18;
   --secondary-foreground: #f7f5ef;
-  --muted: #1e211c;
+  --muted: #201e18;
   --muted-foreground: rgba(247, 245, 239, 0.44);
-  --accent: #1e211c;
+  --accent: #201e18;
   --accent-foreground: #f7f5ef;
 
   /* Destructive */
@@ -477,7 +481,7 @@
   --elevation-lg: 0 30px 70px rgba(0, 0, 0, 0.45);
 
   /* Paper */
-  --paper: #1b1e1a;
+  --paper: #1c1b16;
   --paper-foreground: #f7f5ef;
   --paper-rule: rgba(247, 245, 239, 0.13);
 
@@ -503,11 +507,11 @@
   --chart-5: rgba(247, 245, 239, 0.22);
 
   /* Rail */
-  --sidebar: #111310;
+  --sidebar: #12110d;
   --sidebar-foreground: #f7f5ef;
   --sidebar-primary: #f7f5ef;
   --sidebar-primary-foreground: #141613;
-  --sidebar-accent: #1e211c;
+  --sidebar-accent: #201e18;
   --sidebar-accent-foreground: #f7f5ef;
   --sidebar-border: rgba(247, 245, 239, 0.13);
   --sidebar-ring: rgba(247, 245, 239, 0.28);

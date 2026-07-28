@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { MoreVertical } from "lucide-react";
-
+import { FileText, Download, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,24 +15,35 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RiskPill } from "@/components/ui/risk-pill";
-import { StatusBadge } from "@/components/ui/status-badge";
 
 import { ApiError, deleteContract } from "@/lib/api/api-client";
 import type { ContractSummary } from "@/lib/api/api-client";
-import { formatRelativeDate } from "@/lib/mock-contracts";
 
 const PROCESSING_STATUSES = ["queued", "parsing", "analyzing", "scoring"];
 
+/** Coarse stage fill. Deliberately NOT a percentage: the API returns no
+ *  progress figure, and inventing one would be a lie in a product whose
+ *  pitch is that it shows its work. */
+const STAGE: Record<string, { label: string; fill: string }> = {
+  queued: { label: "Queued", fill: "12%" },
+  parsing: { label: "Parsing", fill: "35%" },
+  analyzing: { label: "Analyzing", fill: "62%" },
+  scoring: { label: "Scoring", fill: "85%" },
+};
+
+const GRID =
+  "grid grid-cols-[1fr_40px] md:grid-cols-[1fr_96px_148px_108px_40px] lg:grid-cols-[1fr_96px_148px_108px_92px_116px_40px] gap-4 items-center";
+
 /**
- * The interactive piece of the dashboard. Owns the contracts list
- * state so that delete mutations update the summary stats, the
- * table, and the empty-state in lockstep, without a full page
- * refresh. The Server Component passes the initial fetch result in
- * as `initialContracts`; we keep that snapshot around for
- * restore-on-failure if a delete request errors out.
+ * The interactive piece of the dashboard. Owns the contracts list state
+ * so delete mutations update the stats, the table, and the empty state
+ * in lockstep without a full refresh. The Server Component passes the
+ * initial fetch in as `initialContracts`; that snapshot is kept for
+ * restore-on-failure if a delete errors.
  */
 export function Dossier({ initialContracts }: { initialContracts: ContractSummary[] }) {
   const [contracts, setContracts] = useState(initialContracts);
@@ -41,7 +51,6 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // Derived stats — recompute every render, cheap for any realistic list size.
   const total = contracts.length;
   const highRisk = contracts.filter((c) => c.overall_risk === "high").length;
   const processing = contracts.filter((c) => PROCESSING_STATUSES.includes(c.status)).length;
@@ -93,22 +102,47 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
     <>
       <section
         aria-label="Summary"
-        className="border-border/40 grid grid-cols-1 gap-0 border-y sm:grid-cols-3"
+        className="bg-border border-border mt-8 grid grid-cols-1 gap-px rounded-[2px] border sm:grid-cols-3 md:mt-10"
       >
-        <StatCard label="Total contracts" value={String(total)} />
-        <StatCard
-          label="High risk"
-          value={String(highRisk)}
-          accent={highRisk > 0 ? "risk-high" : undefined}
-        />
-        <StatCard label="In progress" value={String(processing)} />
+        <StatCard label="Total contracts" value={total} sub={sinceLabel(contracts)} />
+        <StatCard label="High risk" value={highRisk} sub="Needs review" risk={highRisk > 0} />
+        <StatCard label="In progress" value={processing} sub="Analyzing now" />
       </section>
 
-      <section aria-label="Contract list">
+      <section aria-label="Contract list" className="mt-10 md:mt-12">
         {contracts.length === 0 ? (
           <EmptyState />
         ) : (
-          <ContractTable contracts={contracts} onDeleteRequest={handleDeleteRequest} />
+          <>
+            <table className="w-full table-fixed border-collapse">
+              <thead>
+                <tr>
+                  <th colSpan={7} className="p-0">
+                    <div
+                     className={`${GRID} text-fg-3 border-border border-b px-1 pb-3.5 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.16em] uppercase`}
+                    >
+                      <span className="text-left">File</span>
+                      <span className="hidden text-left md:block">Type</span>
+                      <span className="hidden text-left md:block">Status</span>
+                      <span className="hidden text-left md:block">Risk</span>
+                      <span className="hidden text-left lg:block">Clauses</span>
+                      <span className="hidden text-left lg:block">Uploaded</span>
+                      <span className="sr-only">Actions</span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {contracts.map((c) => (
+                  <ContractRow key={c.id} contract={c} onDeleteRequest={() => handleDeleteRequest(c)} />
+                ))}
+              </tbody>
+            </table>
+
+            <p className="text-fg-3 mt-5 px-1 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
+              Showing {total} of {total}
+            </p>
+          </>
         )}
       </section>
 
@@ -118,30 +152,30 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
           if (!open) handleDeleteCancel();
         }}
       >
-        <DialogContent>
+        <DialogContent className="border-border bg-card shadow-float w-[488px] max-w-[calc(100vw-2rem)] rounded-[2px] border p-[34px]">
           <DialogHeader>
-            <DialogTitle className="font-display text-heading-md font-medium">
+            <DialogTitle className="font-display text-[1.375rem] leading-tight font-medium">
               Delete contract?
             </DialogTitle>
-            <DialogDescription className="text-body text-muted-foreground mt-2 leading-relaxed">
+            <DialogDescription className="text-fg-2 mt-3 text-[0.9375rem] leading-[1.65] font-light">
               This will permanently delete{" "}
-              <span className="text-foreground font-medium">{pendingDelete?.file_name}</span> and
+              <span className="text-foreground font-normal">{pendingDelete?.file_name}</span> and
               all of its analysis. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
 
           {deleteError && (
-            <div className="border-destructive/40 bg-destructive/5 text-destructive mt-2 rounded-sm border px-3 py-2 text-[13px]">
+            <div className="border-destructive/40 bg-destructive/5 text-destructive-ink mt-4 rounded-[2px] border px-3 py-2 text-[0.8125rem]">
               {deleteError}
             </div>
           )}
 
-          <DialogFooter className="mt-6 gap-2">
+          <DialogFooter className="mt-7 gap-2.5">
             <button
               type="button"
               onClick={handleDeleteCancel}
               disabled={isDeleting}
-              className="border-border bg-card hover:bg-foreground/4 hover:border-border/80 focus-visible:border-foreground focus-visible:ring-foreground/30 focus-visible:bg-foreground/4 text-foreground/90 hover:text-foreground focus-visible:text-foreground inline-flex items-center justify-center rounded-sm border px-4 py-2 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none disabled:opacity-50"
+              className="border-edge text-fg-2 hover:border-foreground/50 hover:text-foreground focus-visible:ring-edge inline-flex items-center justify-center rounded-[2px] border px-5 py-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
             >
               Cancel
             </button>
@@ -149,7 +183,7 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
               type="button"
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
-              className="bg-risk-high text-background hover:bg-risk-high/90 focus-visible:ring-risk-high/40 inline-flex items-center justify-center rounded-sm border border-transparent px-4 py-2 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none disabled:opacity-60"
+              className="bg-destructive focus-visible:ring-destructive/40 inline-flex items-center justify-center rounded-[2px] px-5 py-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] text-white uppercase transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
             >
               {isDeleting ? "Deleting…" : "Delete contract"}
             </button>
@@ -164,70 +198,62 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
 // Internal helpers
 // ---------------------------------------------------------------------------
 
+/** "JUL 24 2026" — absolute, mono-friendly, unambiguous across locales. */
+function formatDocDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d
+    .toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })
+    .replace(/,/g, "")
+    .toUpperCase();
+}
+
+function sinceLabel(contracts: ContractSummary[]): string {
+  if (contracts.length === 0) return "No uploads yet";
+  const oldest = contracts.reduce((a, c) => (c.created_at < a.created_at ? c : a));
+  const d = new Date(oldest.created_at);
+  if (Number.isNaN(d.getTime())) return "";
+  return `Since ${d.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+}
+
+function DocGlyph({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`border-fg-4 flex flex-none items-end justify-center border pb-1 ${className}`}
+    >
+      <span className="bg-fg-4 block h-px w-1.5" />
+    </span>
+  );
+}
+
 function StatCard({
   label,
   value,
-  accent,
+  sub,
+  risk = false,
 }: {
   label: string;
-  value: string;
-  accent?: "risk-high";
+  value: number;
+  sub: string;
+  risk?: boolean;
 }) {
   return (
-    <div className="border-border/40 px-1 py-6 first:pl-0 sm:border-l sm:px-6 sm:first:border-l-0">
-      <p className="text-caption text-muted-foreground font-mono uppercase">{label}</p>
+    <div className="bg-background px-7 pt-6 pb-7">
+      <p className="text-fg-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+        {label}
+      </p>
       <p
-        className={`font-display text-display-lg mt-2 font-medium tracking-[-0.028em] ${
-          accent === "risk-high" ? "text-risk-high" : "text-foreground"
+        className={`font-display mt-4 text-[2.625rem] leading-none font-medium tracking-[-0.03em] ${
+          risk ? "text-risk-high-ink" : "text-foreground"
         }`}
       >
         {value}
       </p>
+      <p className="text-fg-3 mt-3 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
+        {sub}
+      </p>
     </div>
-  );
-}
-
-function ContractTable({
-  contracts,
-  onDeleteRequest,
-}: {
-  contracts: ContractSummary[];
-  onDeleteRequest: (contract: ContractSummary) => void;
-}) {
-  return (
-    <div className="border-border/40 border-y">
-      <table className="w-full">
-        <thead>
-          <tr className="border-border/40 border-b">
-            <Th>File</Th>
-            <Th className="hidden md:table-cell">Type</Th>
-            <Th>Status</Th>
-            <Th>Risk</Th>
-            <Th className="hidden sm:table-cell">Clauses</Th>
-            <Th className="hidden lg:table-cell">Uploaded</Th>
-            <Th className="w-12">
-              <span className="sr-only">Actions</span>
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
-          {contracts.map((c) => (
-            <ContractRow key={c.id} contract={c} onDeleteRequest={() => onDeleteRequest(c)} />
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Th({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <th
-      scope="col"
-      className={`text-caption text-muted-foreground px-4 py-3 text-left font-mono font-normal uppercase ${className}`}
-    >
-      {children}
-    </th>
   );
 }
 
@@ -238,59 +264,104 @@ function ContractRow({
   contract: ContractSummary;
   onDeleteRequest: () => void;
 }) {
+  const stage = STAGE[contract.status];
+
   return (
-    <tr className="border-border/40 group hover:bg-muted/60 ease-out-strong relative border-b transition-colors duration-150 last:border-b-0">
-      <td className="relative px-4 py-4">
-        <span
-          aria-hidden
-          className="bg-foreground ease-out-strong absolute inset-y-2 left-0 w-0.5 origin-top scale-y-0 transition-transform duration-150 group-hover:scale-y-100"
-        />
-        <Link
-          href={`/contract/${contract.id}`}
-          className="text-body-sm text-foreground/85 group-hover:text-foreground ease-out-strong block font-medium transition-colors duration-150"
-        >
-          {contract.file_name}
-        </Link>
-      </td>
-      <td className="text-body-sm text-muted-foreground hidden px-4 py-4 md:table-cell">
-        {contract.contract_type ?? "—"}
-      </td>
-      <td className="px-4 py-4">
-        <StatusBadge status={contract.status} />
-      </td>
-      <td className="px-4 py-4">
-        {contract.overall_risk ? (
-          <RiskPill level={contract.overall_risk} />
-        ) : (
-          <span className="text-muted-foreground/60 text-caption font-mono">—</span>
-        )}
-      </td>
-      <td className="text-body-sm text-muted-foreground hidden px-4 py-4 font-mono sm:table-cell">
-        {contract.clause_count > 0 ? contract.clause_count : "—"}
-      </td>
-      <td className="text-body-sm text-muted-foreground hidden px-4 py-4 lg:table-cell">
-        {formatRelativeDate(contract.created_at)}
-      </td>
-      <td className="px-2 py-4 text-right">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Actions for ${contract.file_name}`}
-              className="text-muted-foreground/60 hover:text-foreground hover:bg-foreground/4 focus-visible:bg-foreground/4 focus-visible:text-foreground focus-visible:ring-foreground/30 inline-flex h-7 w-7 items-center justify-center rounded-sm transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
+    <tr>
+      <td colSpan={7} className="p-0">
+        <div className={`${GRID} border-line-2 hover:bg-hi border-b px-1 py-5 transition-colors duration-150`}>
+          <div className="flex min-w-0 items-center gap-3">
+            <DocGlyph className="h-[18px] w-[14px]" />
+            <Link
+              href={`/contract/${contract.id}`}
+              className="text-foreground truncate text-[0.9375rem] leading-[1.3] hover:underline"
             >
-              <MoreVertical className="size-4" strokeWidth={1.5} aria-hidden />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuItem
-              onSelect={onDeleteRequest}
-              className="text-risk-high focus:bg-risk-high/8 focus:text-risk-high cursor-pointer font-mono text-[11px] tracking-[0.08em] uppercase"
-            >
-              Delete contract
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {contract.file_name}
+            </Link>
+          </div>
+
+          <span className="text-fg-2 hidden font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase md:block">
+            {contract.contract_type ?? "—"}
+          </span>
+
+          <div className="hidden md:block">
+            {stage ? (
+              <span className="flex items-center gap-2.5">
+                <span aria-hidden className="bg-border relative block h-0.5 w-20">
+                  <span className="bg-fg-2 absolute inset-y-0 left-0" style={{ width: stage.fill }} />
+                </span>
+                <span className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.1em]">
+                  {stage.label}
+                </span>
+              </span>
+            ) : (
+              <span className="text-fg-2 text-[0.875rem] leading-none font-light">
+                {contract.status === "failed" ? "Failed" : "Analyzed"}
+              </span>
+            )}
+          </div>
+
+          <div className="hidden md:block">
+            {contract.overall_risk ? (
+              <RiskPill level={contract.overall_risk} />
+            ) : (
+              <span className="text-fg-4 font-mono text-[0.6875rem] leading-none tracking-[0.12em]">
+                —
+              </span>
+            )}
+          </div>
+
+          <span className="text-fg-2 hidden font-mono text-[0.8125rem] leading-none lg:block">
+            {contract.clause_count > 0 ? contract.clause_count : "—"}
+          </span>
+
+          <span className="text-fg-3 hidden font-mono text-[0.625rem] leading-none tracking-[0.1em] lg:block">
+            {formatDocDate(contract.created_at)}
+          </span>
+
+          <div className="text-right">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={`Actions for ${contract.file_name}`}
+                className="text-fg-4 hover:text-foreground focus-visible:ring-edge inline-flex h-7 w-7 items-center justify-center rounded-[2px] font-mono text-[0.9375rem] leading-none font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none"
+              >
+                ···
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                sideOffset={6}
+                className="border-border bg-popover shadow-float w-[180px] rounded-[2px] border p-1"
+              >
+                <DropdownMenuItem asChild>
+                  <Link
+                    href={`/contract/${contract.id}`}
+                    className="text-fg-2 focus:bg-hi focus:text-foreground flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2.5 text-[0.875rem] font-light"
+                  >
+                    <FileText className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                    View analysis
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a
+                    href={`/api/contracts/${contract.id}/export`}
+                    className="text-fg-2 focus:bg-hi focus:text-foreground flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2.5 text-[0.875rem] font-light"
+                  >
+                    <Download className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                    Export DOCX
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-line-2 my-1 h-px" />
+                <DropdownMenuItem
+                  onSelect={onDeleteRequest}
+                  className="text-destructive-ink focus:bg-destructive/10 focus:text-destructive-ink flex cursor-pointer items-center gap-2.5 rounded-[2px] px-3 py-2.5 text-[0.875rem] font-light"
+                >
+                  <Trash2 className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
       </td>
     </tr>
   );
@@ -298,23 +369,32 @@ function ContractRow({
 
 function EmptyState() {
   return (
-    <div className="border-border/40 flex flex-col items-center justify-center rounded-sm border py-20 text-center">
-      <p className="text-caption text-muted-foreground mb-4 font-mono uppercase">
-        No contracts yet
-      </p>
-      <h3 className="text-heading-lg font-display text-foreground mb-3 font-medium">
-        Your dossier is <span className="font-editorial">empty</span>
-      </h3>
-      <p className="text-body text-muted-foreground mb-8 max-w-[44ch]">
+    <div className="border-border flex flex-col items-center rounded-[2px] border border-dashed px-10 py-16 text-center md:py-24">
+      <span
+        aria-hidden
+        className="border-fg-4 flex h-[38px] w-[30px] items-end justify-center border pb-[7px]"
+      >
+        <span className="bg-fg-4 block h-px w-3" />
+      </span>
+
+      <h2 className="font-display mt-7 mb-3 text-[1.875rem] leading-tight font-medium tracking-[-0.026em]">
+        Your dossier is empty
+      </h2>
+      <p className="text-fg-2 max-w-[460px] text-[1rem] leading-[1.65] font-light">
         Upload a PDF or DOCX and ClauseGuard will return a clause-by-clause risk breakdown in under
         a minute.
       </p>
+
       <Link
         href="/upload"
-        className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display ease-out-strong rounded-sm border px-5 py-2.5 text-[14px] font-medium transition-colors duration-200 active:scale-[0.99]"
+        className="bg-foreground text-background shadow-float-sm mt-7 rounded-[2px] px-6 py-4 text-[0.875rem] leading-none font-medium transition-opacity duration-200 hover:opacity-90"
       >
-        Upload your first contract
+        Upload contract
       </Link>
+
+      <p className="text-fg-3 mt-4.5 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+        Two free analyses · No card required
+      </p>
     </div>
   );
 }
