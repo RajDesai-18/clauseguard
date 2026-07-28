@@ -119,7 +119,7 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
                 <tr>
                   <th colSpan={7} className="p-0">
                     <div
-                     className={`${GRID} text-fg-3 border-border border-b px-1 pb-3.5 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.16em] uppercase`}
+                      className={`${GRID} text-fg-3 border-border border-b px-1 pb-3.5 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.16em] uppercase`}
                     >
                       <span className="text-left">File</span>
                       <span className="hidden text-left md:block">Type</span>
@@ -134,7 +134,11 @@ export function Dossier({ initialContracts }: { initialContracts: ContractSummar
               </thead>
               <tbody>
                 {contracts.map((c) => (
-                  <ContractRow key={c.id} contract={c} onDeleteRequest={() => handleDeleteRequest(c)} />
+                  <ContractRow
+                    key={c.id}
+                    contract={c}
+                    onDeleteRequest={() => handleDeleteRequest(c)}
+                  />
                 ))}
               </tbody>
             </table>
@@ -269,7 +273,9 @@ function ContractRow({
   return (
     <tr>
       <td colSpan={7} className="p-0">
-        <div className={`${GRID} border-line-2 hover:bg-hi border-b px-1 py-5 transition-colors duration-150`}>
+        <div
+          className={`${GRID} border-line-2 hover:bg-hi border-b px-1 py-5 transition-colors duration-150`}
+        >
           <div className="flex min-w-0 items-center gap-3">
             <DocGlyph className="h-[18px] w-[14px]" />
             <Link
@@ -288,7 +294,10 @@ function ContractRow({
             {stage ? (
               <span className="flex items-center gap-2.5">
                 <span aria-hidden className="bg-border relative block h-0.5 w-20">
-                  <span className="bg-fg-2 absolute inset-y-0 left-0" style={{ width: stage.fill }} />
+                  <span
+                    className="bg-fg-2 absolute inset-y-0 left-0"
+                    style={{ width: stage.fill }}
+                  />
                 </span>
                 <span className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.1em]">
                   {stage.label}

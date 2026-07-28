@@ -10,8 +10,6 @@ export const metadata = {
 export default function LoginPage() {
   return (
     <AuthCard
-      sectionNumber="005"
-      sectionLabel="Sign in"
       heading="Sign in"
       subtitle="Sign in to continue to your dashboard."
       footer={

@@ -30,8 +30,7 @@ const RISK: Record<"red" | "yellow", { edge: string; pill: string; label: string
   },
 };
 
-const LABEL =
-  "text-fg-4 font-mono text-[0.625rem] leading-none tracking-[0.2em] uppercase";
+const LABEL = "text-fg-4 font-mono text-[0.625rem] leading-none tracking-[0.2em] uppercase";
 
 export function ClauseCard({ clause }: { clause: ClauseDetail }) {
   const [copied, setCopied] = useState(false);

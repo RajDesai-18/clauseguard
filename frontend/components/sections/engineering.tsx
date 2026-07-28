@@ -27,7 +27,7 @@ const FACTS = [
   },
   {
     label: "Observability",
-    body: "OpenTelemetry tracing propagated from API through Celery workers",
+    body: "OpenTelemetry tracing from API through workers into Jaeger",
   },
   {
     label: "Durability",

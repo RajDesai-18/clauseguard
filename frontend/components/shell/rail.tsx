@@ -4,12 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/ui/logo";
 import { useRail } from "@/components/shell/rail-context";
-import {
-  DashboardIcon,
-  UploadIcon,
-  SearchIcon,
-  SettingsIcon,
-} from "@/components/shell/rail-icons";
+import { DashboardIcon, UploadIcon, SearchIcon, SettingsIcon } from "@/components/shell/rail-icons";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 /**
@@ -93,16 +88,16 @@ export function AppRail() {
             onClick={toggle}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-pressed={collapsed}
-            className={`text-fg-3 hover:text-foreground focus-visible:ring-ring flex h-[52px] w-full items-center transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:outline-none focus-visible:-outline-offset-2 ${
+            className={`text-fg-3 hover:text-foreground focus-visible:ring-ring flex h-[52px] w-full items-center transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:-outline-offset-2 focus-visible:outline-none ${
               collapsed ? "justify-center" : "gap-[13px] px-[22px]"
             }`}
           >
             <span aria-hidden className="font-mono text-[0.75rem] leading-none font-medium">
               {collapsed ? (
-              <PanelLeftOpen className="size-4.5 shrink-0" strokeWidth={1.75} aria-hidden />
-            ) : (
-              <PanelLeftClose className="size-4.5 shrink-0" strokeWidth={1.75} aria-hidden />
-            )}
+                <PanelLeftOpen className="size-4.5 shrink-0" strokeWidth={1.75} aria-hidden />
+              ) : (
+                <PanelLeftClose className="size-4.5 shrink-0" strokeWidth={1.75} aria-hidden />
+              )}
             </span>
             {!collapsed && (
               <span className="font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] whitespace-nowrap uppercase">
@@ -163,7 +158,7 @@ function BottomBarLink({ href, label, Icon }: NavItem) {
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className={`flex h-16.5 flex-1 flex-col items-center justify-center gap-2 border-t-2 transition-colors duration-150 ease-out-strong ${
+      className={`ease-out-strong flex h-16.5 flex-1 flex-col items-center justify-center gap-2 border-t-2 transition-colors duration-150 ${
         isActive ? "border-t-foreground text-foreground" : "text-fg-3 border-t-transparent"
       }`}
     >

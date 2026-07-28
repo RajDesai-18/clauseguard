@@ -79,7 +79,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <AuthInput
           label="Email"
           type="email"
@@ -109,7 +109,7 @@ export function LoginForm() {
       {formError && (
         <p
           role="alert"
-          className="text-caption text-destructive mt-5 font-mono tracking-[0.12em] uppercase"
+          className="text-destructive-ink mt-5 text-[0.875rem] leading-normal font-light"
         >
           {formError}
         </p>
@@ -118,7 +118,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="bg-foreground font-display text-body-sm text-background mt-8 w-full py-3 font-medium transition-transform duration-200 [transition-timing-function:var(--ease-out-strong)] hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+        className="bg-foreground text-background shadow-float-sm mt-9 w-full rounded-xs py-4 text-[0.9375rem] leading-none font-medium transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "Signing in..." : "Sign in"}
       </button>

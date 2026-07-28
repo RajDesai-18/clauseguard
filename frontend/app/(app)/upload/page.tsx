@@ -3,7 +3,7 @@ import { TrialMeter } from "@/components/upload/trial-meter";
 
 export default function UploadPage() {
   return (
-    <div >
+    <div>
       <header>
         <h1 className="font-display text-[1.875rem] leading-tight font-medium tracking-[-0.03em] md:text-[2.375rem] md:leading-[1.08]">
           Upload for analysis

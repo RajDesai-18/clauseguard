@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RiskPill } from "@/components/ui/risk-pill";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { ClauseList } from "@/components/contract/clause-list";
 import type { ContractStatus } from "@/components/ui/status-badge";
 import type { StreamStatus } from "@/lib/hooks/use-contract-stream";
@@ -122,9 +121,7 @@ export function ContractDetailView({ contract: initialContract, clauses: initial
     }
   };
 
-  const flagged = clauses.filter(
-    (c) => c.risk_level === "red" || c.risk_level === "yellow"
-  ).length;
+  const flagged = clauses.filter((c) => c.risk_level === "red" || c.risk_level === "yellow").length;
 
   return (
     <div>

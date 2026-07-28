@@ -1,51 +1,35 @@
 import type { ReactNode } from "react";
-import { Logo } from "@/components/ui/logo";
+import { LogoMark } from "@/components/ui/logo";
+import Link from "next/link";
 
 interface AuthCardProps {
-  sectionNumber: string;
-  sectionLabel: string;
   heading: ReactNode;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
 }
 
-export function AuthCard({
-  sectionNumber,
-  sectionLabel,
-  heading,
-  subtitle,
-  children,
-  footer,
-}: AuthCardProps) {
+export function AuthCard({ heading, subtitle, children, footer }: AuthCardProps) {
   return (
-    <section className="flex min-h-screen flex-1 items-center justify-center px-6 py-10 md:py-12">
-      <div className="w-full max-w-[580px]">
-        <div className="border-border/60 bg-background border p-8 md:p-12">
-          <p className="text-caption text-muted-foreground font-mono uppercase">
-            <span>No. {sectionNumber}</span>
-            <span className="text-border mx-2">—</span>
-            <span>{sectionLabel}</span>
-          </p>
+    <section className="bg-wash-center flex min-h-screen flex-col items-center justify-center gap-6 px-5 py-16 md:py-24">
+      <div className="bg-card border-border shadow-float w-full max-w-[452px] rounded-[2px] border px-7 py-10 md:px-11 md:pt-[46px] md:pb-[42px]">
+        <Link href="/" aria-label="ClauseGuard home" className="group inline-flex">
+          <LogoMark size="lg" />
+        </Link>
 
-          <div className="mt-8">
-            <Logo size="lg" />
-          </div>
+        <h1 className="font-display text-foreground mt-7 text-[1.75rem] leading-[1.1] font-medium tracking-[-0.028em] md:text-[2rem]">
+          {heading}
+        </h1>
+        <p className="text-fg-2 mt-2.5 text-[0.9375rem] leading-[1.6] font-light">{subtitle}</p>
 
-          <h1 className="font-display text-foreground mt-6 text-[36px] leading-[1.05] tracking-[-0.025em]">
-            {heading}
-          </h1>
-          <p className="text-body-lg text-muted-foreground mt-2">{subtitle}</p>
-
-          <div className="mt-8">{children}</div>
-        </div>
-
-        {footer && (
-          <p className="text-body-sm text-muted-foreground mt-4 text-center font-mono uppercase">
-            {footer}
-          </p>
-        )}
+        <div className="mt-9">{children}</div>
       </div>
+
+      {footer && (
+        <p className="text-fg-3 flex flex-wrap items-center justify-center gap-2.5 text-[0.875rem] font-light">
+          {footer}
+        </p>
+      )}
     </section>
   );
 }

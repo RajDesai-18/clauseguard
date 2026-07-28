@@ -23,16 +23,17 @@ export function ErrorState({
   action?: ReactNode;
 }) {
   return (
-    <div
-      role="alert"
-      className="border-destructive/40 bg-destructive/5 rounded-sm border px-6 py-6"
-    >
-      <p className="text-caption text-destructive mb-2 font-mono uppercase">{title}</p>
-      <p className="text-body-sm text-foreground leading-relaxed">{message}</p>
+    <div role="alert" className="border-destructive/40 bg-destructive/5 rounded-[2px] border p-6">
+      <p className="text-destructive-ink mb-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.2em] uppercase">
+        {title}
+      </p>
+      <p className="text-foreground max-w-[640px] text-[0.9375rem] leading-[1.65] font-light">
+        {message}
+      </p>
 
       {requestId && (
-        <p className="text-caption text-muted-foreground/70 mt-3 font-mono">
-          Reference: {requestId}
+        <p className="text-fg-4 mt-4 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+          Reference {requestId}
         </p>
       )}
 

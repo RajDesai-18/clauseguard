@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { FileText, Upload as UploadIcon, X } from "lucide-react";
 import { uploadContract, ApiError } from "@/lib/api/api-client";
 
 const ACCEPTED_MIME = [

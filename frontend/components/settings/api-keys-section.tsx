@@ -66,9 +66,11 @@ export function ApiKeysSection() {
     <SectionShell>
       {usage === null || keys === null ? (
         loadError ? (
-          <p className="text-destructive text-body-sm">{loadError}</p>
+          <p className="text-destructive-ink text-[0.875rem] font-light">{loadError}</p>
         ) : (
-          <p className="text-body-sm text-muted-foreground animate-pulse">Loading…</p>
+          <p className="text-fg-3 animate-pulse font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+            Loading
+          </p>
         )
       ) : (
         <>
@@ -95,19 +97,19 @@ export function ApiKeysSection() {
 
 function SectionShell({ children }: { children: React.ReactNode }) {
   return (
-    <section id="api-keys" className="border-border/40 scroll-mt-24 border-t pt-8">
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <div>
-          <p className="text-caption text-muted-foreground font-mono uppercase">Analysis</p>
-          <h3 className="font-display text-foreground mt-2 text-[17px] font-medium tracking-[-0.01em]">
-            API keys
-          </h3>
-          <p className="text-body-sm text-muted-foreground mt-1.5 max-w-[34ch] leading-relaxed">
-            Bring your own keys to analyze without limits.
-          </p>
-        </div>
-        <div className="max-w-110 space-y-6">{children}</div>
+    <section
+      id="api-keys"
+      className="border-border grid scroll-mt-24 grid-cols-1 gap-6 border-t py-9 md:grid-cols-[190px_1fr] md:gap-12 md:py-11"
+    >
+      <div>
+        <h2 className="text-fg-3 font-mono text-[0.625rem] leading-[1.6] font-medium tracking-[0.2em] uppercase">
+          API keys
+        </h2>
+        <p className="text-fg-4 mt-3 max-w-[34ch] text-[0.8125rem] leading-[1.6] font-light">
+          Bring your own keys to analyze without limits.
+        </p>
       </div>
+      <div className="max-w-[600px]">{children}</div>
     </section>
   );
 }
@@ -117,15 +119,17 @@ function TrialMeter({ usage }: { usage: AccountUsage }) {
 
   if (usage.has_openai_key) {
     return (
-      <p className="text-body-sm text-muted-foreground">
+      <p className="text-fg-2 mb-8 text-[0.875rem] leading-[1.6] font-light">
         Analyses run on your own OpenAI key. The free trial no longer applies.
       </p>
     );
   }
   return (
-    <div className="space-y-1.5">
-      <p className="text-caption text-muted-foreground font-mono uppercase">Free trial</p>
-      <p className="text-body-sm text-foreground/85">
+    <div className="mb-8">
+      <p className="text-fg-3 mb-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+        Free trial
+      </p>
+      <p className="text-foreground text-[0.9375rem] leading-[1.6] font-light">
         {usage.trial_analyses_used} of {usage.trial_analyses_limit} free analyses used
         {remaining === 0 ? ". Add your OpenAI key below to continue." : "."}
       </p>
@@ -189,12 +193,14 @@ function ProviderKeyCard({
   };
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-caption text-muted-foreground font-mono uppercase">{title}</p>
+    <div className="border-line-2 mb-7 border-b pb-7 last:mb-0 last:border-b-0 last:pb-0">
+      <p className="text-fg-3 mb-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+        {title}
+      </p>
 
       {saved !== null && !editing && (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-body-sm text-foreground/85 min-w-0 flex-1 font-mono">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="border-line-2 text-fg-2 min-w-0 flex-1 border-b py-2.5 font-mono text-[0.9375rem] leading-[1.3] tracking-[0.1em]">
             ••••••••{saved.key_hint}
           </p>
           <button
@@ -204,7 +210,7 @@ function ProviderKeyCard({
               setDone(false);
             }}
             disabled={busy}
-            className="border-border text-foreground hover:border-foreground font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+            className="border-edge text-fg-2 hover:border-foreground/50 hover:text-foreground shrink-0 rounded-[2px] border px-4 py-2.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 disabled:opacity-40"
           >
             Replace
           </button>
@@ -212,7 +218,7 @@ function ProviderKeyCard({
             type="button"
             onClick={remove}
             disabled={busy}
-            className="border-border text-destructive hover:border-destructive font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+            className="border-destructive/40 text-destructive-ink hover:bg-destructive/10 shrink-0 rounded-[2px] border px-4 py-2.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 disabled:opacity-40"
           >
             {busy ? "Removing…" : "Remove"}
           </button>
@@ -220,7 +226,7 @@ function ProviderKeyCard({
       )}
 
       {showForm && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <input
             type="password"
             value={value}
@@ -231,38 +237,44 @@ function ProviderKeyCard({
             }}
             placeholder={provider === "openai" ? "sk-…" : "Your Gemini API key"}
             autoComplete="off"
-            className="border-border bg-card text-foreground focus-visible:border-foreground focus-visible:ring-foreground/30 min-w-0 flex-1 rounded-sm border px-3 py-2 text-[14px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
+            className="border-border focus:border-foreground text-foreground placeholder:text-fg-4 min-w-0 flex-1 border-0 border-b bg-transparent py-2.5 font-mono text-[0.9375rem] leading-[1.3] transition-colors duration-150 outline-none"
           />
-          <button
-            type="button"
-            onClick={save}
-            disabled={busy || value.trim().length < 8}
-            className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
-          >
-            {busy ? "Verifying…" : "Save"}
-          </button>
-          {editing && (
+          <div className="flex shrink-0 gap-3">
             <button
               type="button"
-              onClick={() => {
-                setEditing(false);
-                setValue("");
-                setError(null);
-              }}
-              disabled={busy}
-              className="border-border text-muted-foreground hover:border-foreground font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+              onClick={save}
+              disabled={busy || value.trim().length < 8}
+              className="bg-foreground text-background rounded-[2px] px-5 py-3.5 text-[0.8125rem] leading-none font-medium transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
             >
-              Cancel
+              {busy ? "Verifying…" : "Save"}
             </button>
-          )}
+            {editing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(false);
+                  setValue("");
+                  setError(null);
+                }}
+                disabled={busy}
+                className="border-edge text-fg-3 hover:border-foreground/50 hover:text-foreground rounded-[2px] border px-4 py-2.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 disabled:opacity-40"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {error && <p className="text-destructive text-body-sm">{error}</p>}
+      {error && <p className="text-destructive-ink mt-3 text-[0.875rem] font-light">{error}</p>}
       {done && !error && (
-        <p className="text-muted-foreground text-body-sm">Key verified and saved.</p>
+        <p className="text-fg-3 mt-3 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+          Key verified and saved
+        </p>
       )}
-      <p className="text-caption text-muted-foreground/70 leading-relaxed normal-case">{note}</p>
+      <p className="text-fg-4 mt-3 max-w-[56ch] text-[0.8125rem] leading-[1.6] font-light">
+        {note}
+      </p>
     </div>
   );
 }

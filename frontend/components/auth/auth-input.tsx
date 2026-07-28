@@ -28,10 +28,10 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(function A
 
   return (
     <div className="w-full">
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between gap-3">
         <label
           htmlFor={inputId}
-          className="text-foreground/85 block font-mono text-[12px] font-medium tracking-[0.12em] uppercase"
+          className="text-fg-3 block font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase"
         >
           {label}
         </label>
@@ -39,7 +39,7 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(function A
           <button
             type="button"
             onClick={() => setRevealed((r) => !r)}
-            className="text-muted-foreground hover:text-foreground font-mono text-[11px] tracking-[0.14em] uppercase transition-colors duration-150 [transition-timing-function:var(--ease-out-strong)]"
+            className="text-fg-3 hover:text-foreground font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 [transition-timing-function:var(--ease-out-strong)]"
             aria-pressed={revealed}
             aria-controls={inputId}
           >
@@ -47,6 +47,7 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(function A
           </button>
         )}
       </div>
+
       <input
         ref={ref}
         id={inputId}
@@ -54,11 +55,12 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(function A
         aria-invalid={hasError || undefined}
         aria-describedby={helperId}
         className={[
-          "text-body text-foreground mt-2 w-full bg-transparent py-2.5",
-          "border-border/60 border-b",
-          "placeholder:text-muted-foreground/60 outline-none",
-          "transition-[border-color,border-bottom-width,padding-bottom] duration-150 [transition-timing-function:var(--ease-out-strong)]",
-          "focus:border-foreground focus:border-b-2 focus:pb-[9px]",
+          "text-foreground mt-3 w-full bg-transparent py-2.5 text-[1rem] leading-[1.3]",
+          "border-border border-0 border-b",
+          "placeholder:text-fg-4 outline-none",
+          "transition-colors duration-150 [transition-timing-function:var(--ease-out-strong)]",
+          "focus:border-foreground",
+          type === "password" && !revealed ? "tracking-[0.14em]" : "",
           hasError ? "border-destructive focus:border-destructive" : "",
           className ?? "",
         ]
@@ -66,12 +68,13 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(function A
           .join(" ")}
         {...inputProps}
       />
+
       {(error || helperText) && (
         <p
           id={helperId}
           className={[
-            "text-caption mt-2 font-mono",
-            hasError ? "text-destructive" : "text-muted-foreground",
+            "mt-2.5 text-[0.8125rem] leading-[1.5] font-light",
+            hasError ? "text-destructive-ink" : "text-fg-3",
           ].join(" ")}
         >
           {error ?? helperText}

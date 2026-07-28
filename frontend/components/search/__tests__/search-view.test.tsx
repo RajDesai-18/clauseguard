@@ -52,13 +52,12 @@ beforeEach(() => {
 });
 
 describe("SearchView", () => {
-  it("shows the example prompts before any search", () => {
+  it("shows the search form and example chips before any search", () => {
     render(<SearchView />);
-    expect(screen.getByText(/try/i)).toBeInTheDocument();
     // An example chip is present and clickable.
     expect(screen.getByRole("button", { name: /unlimited liability/i })).toBeInTheDocument();
     // No results section yet.
-    expect(screen.queryByText(/match(es)? across/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/match(es)? in/i)).not.toBeInTheDocument();
   });
 
   it("renders grouped results after a successful search", async () => {
@@ -72,11 +71,11 @@ describe("SearchView", () => {
     await waitFor(() => {
       expect(screen.getByText("Northwind-MSA.docx")).toBeInTheDocument();
     });
-    // The hit's clause label and explanation headline render.
+    // The hit's clause label and the clause text itself render.
     expect(screen.getByText(/limitation of liability/i)).toBeInTheDocument();
-    expect(screen.getByText(/the cap is unusually low/i)).toBeInTheDocument();
+    expect(screen.getByText(/total liability will not exceed fees paid/i)).toBeInTheDocument();
     // The result summary line.
-    expect(screen.getByText(/1 match across 1 contract/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 match in 1 contract/i)).toBeInTheDocument();
   });
 
   it("shows the empty state when a search returns no matches", async () => {

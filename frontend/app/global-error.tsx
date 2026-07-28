@@ -8,17 +8,13 @@ interface GlobalErrorProps {
 }
 
 /**
- * Last-resort error boundary. Fires when an error breaks the root
- * layout itself (or anywhere `app/error.tsx` can't reach). Bypasses
- * the root layout entirely - we have to recreate <html>, <body>, and
- * the bond paper background ourselves.
+ * Last-resort boundary. Fires when an error breaks the root layout
+ * itself. Bypasses that layout entirely, so <html>, <body>, and the
+ * background are recreated here with inline styles.
  *
- * Because the font setup and design tokens live in the root layout
- * and globals.css (which is still loaded), we can rely on font-display
- * and the CSS variables surviving even when the layout itself fails.
- *
- * Copy is deliberately barer than the route-level error.tsx - if we
- * got here, the app is in a worse state and we shouldn't promise much.
+ * Token fallbacks match the v2.0 Manila ramp. Copy is deliberately
+ * barer than app/error.tsx: if we got here, the app is in a worse state
+ * and we shouldn't promise much.
  */
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
@@ -31,38 +27,35 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
         style={{
           margin: 0,
           minHeight: "100vh",
-          background: "var(--background, #f5f3ee)",
-          color: "var(--foreground, #1a1a1a)",
+          background: "var(--background, #f8f4ea)",
+          color: "var(--foreground, #141613)",
           fontFamily: "system-ui, sans-serif",
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
           padding: "2rem",
-          textAlign: "center",
         }}
       >
-        <div style={{ maxWidth: "560px" }}>
+        <div style={{ maxWidth: "640px" }}>
           <p
             style={{
               fontFamily: "monospace",
-              fontSize: "12px",
+              fontSize: "10px",
               textTransform: "uppercase",
-              letterSpacing: "0.14em",
-              opacity: 0.6,
+              letterSpacing: "0.24em",
+              opacity: 0.5,
               margin: 0,
             }}
           >
-            No. 500 &mdash; Critical Filing Error
+            No. 500, critical filing error
           </p>
 
           <h1
             style={{
-              fontStyle: "italic",
-              fontSize: "clamp(56px, 12vw, 120px)",
-              lineHeight: 0.9,
-              letterSpacing: "-0.04em",
-              fontWeight: 400,
-              margin: "2rem 0 0 0",
+              fontSize: "clamp(40px, 9vw, 84px)",
+              lineHeight: 0.98,
+              letterSpacing: "-0.035em",
+              fontWeight: 500,
+              margin: "1.75rem 0 0 0",
             }}
           >
             The system is down.
@@ -71,8 +64,10 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           <p
             style={{
               marginTop: "1.5rem",
-              fontSize: "16px",
-              lineHeight: 1.5,
+              maxWidth: "520px",
+              fontSize: "17px",
+              lineHeight: 1.6,
+              fontWeight: 300,
               opacity: 0.7,
             }}
           >
@@ -82,15 +77,15 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           {error.digest && (
             <p
               style={{
-                marginTop: "0.75rem",
+                marginTop: "1.75rem",
                 fontFamily: "monospace",
                 fontSize: "11px",
                 textTransform: "uppercase",
-                letterSpacing: "0.12em",
+                letterSpacing: "0.16em",
                 opacity: 0.4,
               }}
             >
-              Reference: {error.digest}
+              Reference {error.digest}
             </p>
           )}
 
@@ -99,15 +94,15 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               type="button"
               onClick={() => reset()}
               style={{
-                background: "var(--foreground, #1a1a1a)",
-                color: "var(--background, #f5f3ee)",
+                background: "var(--foreground, #141613)",
+                color: "var(--background, #f8f4ea)",
                 border: "none",
-                padding: "0.75rem 1.5rem",
+                borderRadius: "2px",
+                padding: "1rem 1.5rem",
                 fontFamily: "inherit",
-                fontSize: "14px",
+                fontSize: "15px",
                 fontWeight: 500,
                 cursor: "pointer",
-                letterSpacing: "0.01em",
               }}
             >
               Try again

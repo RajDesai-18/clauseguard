@@ -73,9 +73,7 @@ export function ClauseList({ clauses }: { clauses: ClauseDetail[] }) {
                 onClick={() => setShowAllStandard((v) => !v)}
                 className="text-fg-2 border-edge hover:border-foreground hover:text-foreground border-b pb-[3px] font-mono text-[0.6875rem] leading-none font-medium tracking-[0.14em] uppercase transition-colors duration-150"
               >
-                {showAllStandard
-                  ? "Show fewer"
-                  : `Show all ${standard.length} standard clauses`}
+                {showAllStandard ? "Show fewer" : `Show all ${standard.length} standard clauses`}
               </button>
             </div>
           )}
@@ -109,7 +107,7 @@ function StandardRow({ clause }: { clause: ClauseDetail }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="hover:bg-hi focus-visible:ring-edge flex w-full items-center justify-between gap-4 px-1 py-4 text-left transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none focus-visible:-outline-offset-2"
+        className="hover:bg-hi focus-visible:ring-edge flex w-full items-center justify-between gap-4 px-1 py-4 text-left transition-colors duration-150 focus-visible:ring-2 focus-visible:-outline-offset-2 focus-visible:outline-none"
       >
         <span className="flex min-w-0 items-center gap-3.5">
           <span
@@ -124,10 +122,7 @@ function StandardRow({ clause }: { clause: ClauseDetail }) {
             {scored ? ", standard" : ""}
           </span>
         </span>
-        <span
-          aria-hidden
-          className="text-fg-4 flex-none font-mono text-[0.8125rem] leading-none"
-        >
+        <span aria-hidden className="text-fg-4 flex-none font-mono text-[0.8125rem] leading-none">
           {open ? "–" : "+"}
         </span>
       </button>

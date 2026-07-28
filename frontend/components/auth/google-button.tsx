@@ -67,10 +67,12 @@ function GoogleGMark() {
 
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
-    <div className="my-6 flex items-center gap-4">
-      <span className="bg-border/60 h-px flex-1" aria-hidden />
-      <span className="text-caption text-muted-foreground font-mono lowercase">{label}</span>
-      <span className="bg-border/60 h-px flex-1" aria-hidden />
+    <div className="my-7 flex items-center gap-3.5">
+      <span className="bg-border h-px flex-1" aria-hidden />
+      <span className="text-fg-4 font-mono text-[0.625rem] leading-none tracking-[0.2em] uppercase">
+        {label}
+      </span>
+      <span className="bg-border h-px flex-1" aria-hidden />
     </div>
   );
 }

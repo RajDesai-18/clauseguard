@@ -2,9 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Search } from "lucide-react";
-
-import { RiskPill } from "@/components/ui/risk-pill";
 import { ErrorState } from "@/components/system/error-state";
 import { ApiError, UnauthorizedError, searchClausesClient } from "@/lib/api/api-client";
 import type {
@@ -63,24 +60,18 @@ export function SearchView() {
   };
 
   return (
-    <div className="space-y-10">
+    <div>
       <header>
-        <p className="text-caption text-muted-foreground mb-3 font-mono uppercase">Search</p>
-        <h2 className="text-heading-lg font-display text-foreground font-medium">
-          Search across <span className="font-editorial">every</span> contract
-        </h2>
-        <p className="text-body text-muted-foreground mt-2 max-w-[60ch]">
+        <h1 className="font-display text-[1.875rem] leading-tight font-medium tracking-[-0.03em] md:text-[2.375rem] md:leading-[1.08]">
+          Search across every contract
+        </h1>
+        <p className="text-fg-2 mt-3.5 max-w-[640px] text-[0.9375rem] leading-[1.65] font-light md:text-[1rem]">
           Ask in plain English. ClauseGuard matches the meaning of your query against every analyzed
           clause in your dossier, not just the keywords.
         </p>
       </header>
 
-      <div className="relative">
-        <Search
-          className="text-muted-foreground/60 pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2"
-          strokeWidth={1.5}
-          aria-hidden
-        />
+      <div className="border-edge bg-field focus-within:border-foreground/60 mt-8 flex items-stretch rounded-[2px] border transition-colors duration-150">
         <input
           type="text"
           value={query}
@@ -88,47 +79,60 @@ export function SearchView() {
           onKeyDown={(e) => {
             if (e.key === "Enter") void runSearch(query);
           }}
-          placeholder="Search clauses by meaning… e.g. unlimited liability"
+          placeholder="Search clauses by meaning…"
           aria-label="Search contracts"
           autoFocus
-          className="border-border bg-card text-foreground placeholder:text-muted-foreground/60 focus-visible:border-foreground focus-visible:ring-foreground/30 w-full rounded-sm border py-3.5 pr-28 pl-11 text-[15px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
+          className="text-foreground placeholder:text-fg-4 h-[56px] min-w-0 flex-1 bg-transparent px-5 text-[1rem] outline-none md:h-[62px] md:px-[22px] md:text-[1.125rem]"
         />
         <button
           type="button"
           onClick={() => void runSearch(query)}
           disabled={query.trim().length < MIN_QUERY_LENGTH || loading}
-          className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display absolute top-1/2 right-2 -translate-y-1/2 rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+          className="bg-foreground text-background m-1.5 shrink-0 rounded-[2px] px-5 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.14em] uppercase transition-opacity duration-150 hover:opacity-90 disabled:opacity-40 md:px-6 md:text-[0.8125rem]"
         >
           Search
         </button>
       </div>
 
-      {loading ? (
-        <SearchSkeleton />
-      ) : error ? (
-        <ErrorState
-          title="Search failed"
-          message={error.message}
-          requestId={error.requestId}
-          action={
-            submitted ? (
-              <button
-                type="button"
-                onClick={() => void runSearch(submitted)}
-                className="border-border bg-card hover:bg-foreground/4 hover:border-border/80 text-foreground/90 hover:text-foreground inline-flex items-center rounded-sm border px-4 py-2 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150"
-              >
-                Try again
-              </button>
-            ) : undefined
-          }
-        />
-      ) : submitted === null ? (
-        <ExamplePrompts onPick={pickExample} />
-      ) : results && results.total_hits === 0 ? (
-        <NoResults query={submitted} />
-      ) : results ? (
-        <Results results={results} />
-      ) : null}
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {EXAMPLES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => pickExample(example)}
+            className="border-border text-fg-2 hover:border-edge hover:bg-hi hover:text-foreground rounded-[2px] border px-3.5 py-2.5 text-[0.8125rem] leading-none font-light transition-colors duration-150"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-10">
+        {loading ? (
+          <SearchSkeleton />
+        ) : error ? (
+          <ErrorState
+            title="Search failed"
+            message={error.message}
+            requestId={error.requestId}
+            action={
+              submitted ? (
+                <button
+                  type="button"
+                  onClick={() => void runSearch(submitted)}
+                  className="border-edge text-fg-2 hover:border-foreground/50 hover:text-foreground inline-flex items-center rounded-[2px] border px-5 py-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150"
+                >
+                  Try again
+                </button>
+              ) : undefined
+            }
+          />
+        ) : submitted === null ? null : results && results.total_hits === 0 ? (
+          <NoResults query={submitted} />
+        ) : results ? (
+          <Results results={results} />
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -143,47 +147,52 @@ function Results({ results }: { results: SearchResponse }) {
   const maxSimilarity = results.groups.reduce((m, g) => Math.max(m, g.top_similarity), 0) || 1;
 
   return (
-    <div className="space-y-10">
-      <p className="text-caption text-muted-foreground font-mono uppercase">
-        {results.total_hits} {plural(results.total_hits, "match", "matches")} across{" "}
-        {results.groups.length} {plural(results.groups.length, "contract", "contracts")}
-      </p>
+    <div>
+      <div className="mb-6 flex items-center gap-5">
+        <p className="text-fg-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.2em] whitespace-nowrap uppercase">
+          {results.total_hits} {plural(results.total_hits, "match", "matches")} in{" "}
+          {results.groups.length} {plural(results.groups.length, "contract", "contracts")}
+        </p>
+        <span aria-hidden className="bg-border h-px flex-1" />
+        <p className="text-fg-4 hidden font-mono text-[0.625rem] leading-none tracking-[0.14em] whitespace-nowrap uppercase sm:block">
+          Ranked by meaning
+        </p>
+      </div>
 
-      {results.groups.map((group) => (
-        <Group key={group.contract_id} group={group} maxSimilarity={maxSimilarity} />
-      ))}
+      <div className="flex flex-col gap-9">
+        {results.groups.map((group) => (
+          <Group key={group.contract_id} group={group} maxSimilarity={maxSimilarity} />
+        ))}
+      </div>
     </div>
   );
 }
 
 function Group({ group, maxSimilarity }: { group: SearchContractGroup; maxSimilarity: number }) {
   return (
-    <section aria-label={group.file_name} className="space-y-3">
-      <header className="border-border/40 flex items-baseline justify-between gap-4 border-b pb-3">
-        <div className="min-w-0">
-          <Link
-            href={`/contract/${group.contract_id}`}
-            className="text-foreground hover:text-foreground/75 font-display ease-out-strong text-[19px] font-medium tracking-[-0.01em] transition-colors duration-150"
-          >
-            {group.file_name}
-          </Link>
-          <div className="mt-1.5 flex items-center gap-2.5">
-            {group.contract_type && (
-              <span className="text-caption text-muted-foreground font-mono uppercase">
-                {group.contract_type}
-              </span>
-            )}
-            {group.overall_risk && <RiskPill level={group.overall_risk} />}
-          </div>
-        </div>
-        <span className="text-caption text-muted-foreground shrink-0 font-mono uppercase">
+    <section aria-label={group.file_name}>
+      <header className="border-border flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b pb-3.5">
+        <span
+          aria-hidden
+          className="border-fg-4 flex h-4 w-3 flex-none items-end justify-center border pb-0.5"
+        >
+          <span className="bg-fg-4 block h-px w-1" />
+        </span>
+        <Link
+          href={`/contract/${group.contract_id}`}
+          className="text-foreground text-[0.9375rem] leading-none font-medium hover:underline"
+        >
+          {group.file_name}
+        </Link>
+        <span className="text-fg-4 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
+          {group.contract_type ? `${group.contract_type} · ` : ""}
           {group.hits.length} {plural(group.hits.length, "match", "matches")}
         </span>
       </header>
 
-      <div className="space-y-2">
+      <div>
         {group.hits.map((hit) => (
-          <HitCard
+          <HitRow
             key={hit.clause_id}
             hit={hit}
             contractId={group.contract_id}
@@ -195,13 +204,13 @@ function Group({ group, maxSimilarity }: { group: SearchContractGroup; maxSimila
   );
 }
 
-const RISK_SPINE: Record<ClauseRiskLevel, string> = {
-  green: "border-l-risk-low",
-  yellow: "border-l-risk-med",
-  red: "border-l-risk-high",
+const HIT_PILL: Record<ClauseRiskLevel, { cls: string; label: string }> = {
+  green: { cls: "bg-risk-low text-risk-low-foreground", label: "Low" },
+  yellow: { cls: "bg-risk-med text-risk-med-foreground", label: "Medium" },
+  red: { cls: "bg-risk-high text-risk-high-foreground", label: "High" },
 };
 
-function HitCard({
+function HitRow({
   hit,
   contractId,
   maxSimilarity,
@@ -210,78 +219,59 @@ function HitCard({
   contractId: string;
   maxSimilarity: number;
 }) {
-  const headline = firstSentence(hit.explanation);
-  const snippet = snippetOf(hit.original_text);
+  const pill = HIT_PILL[hit.risk_level];
+  const pct = Math.max(8, Math.min(100, (hit.similarity / maxSimilarity) * 100));
 
   return (
     <Link
       href={`/contract/${contractId}`}
-      className={`group ease-out-strong bg-card hover:bg-card/70 block rounded-r-sm border-l-2 py-3.5 pr-4 pl-4 transition-colors duration-150 ${RISK_SPINE[hit.risk_level]}`}
+      className="border-line-2 hover:bg-hi grid grid-cols-1 gap-4 border-b px-1 py-5 transition-colors duration-150 md:grid-cols-[1fr_172px] md:gap-7"
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-caption text-muted-foreground font-mono tracking-[0.08em] uppercase">
+      <div className="min-w-0">
+        <p className="text-fg-4 mb-2.5 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
           {formatClauseType(hit.clause_type)}
         </p>
-        <RelevanceBar value={hit.similarity} max={maxSimilarity} />
+        <p className="text-fg-2 text-[0.9375rem] leading-[1.75] font-light">
+          {snippetOf(hit.original_text)}
+        </p>
       </div>
-      {headline && (
-        <p className="text-foreground mt-2 text-[15px] leading-[1.6] font-medium">{headline}</p>
-      )}
-      <p className="text-muted-foreground mt-1.5 text-[13.5px] leading-[1.6]">{snippet}</p>
+
+      <div className="flex flex-row-reverse items-center justify-end gap-3 md:flex-col md:items-end md:gap-3">
+        <span
+          className={`${pill.cls} px-2 py-[5px] font-mono text-[0.5625rem] leading-none font-medium tracking-[0.14em] uppercase`}
+        >
+          {pill.label}
+        </span>
+        <span
+          className="flex items-center gap-2.5"
+          title={`Relevance ${hit.similarity.toFixed(2)}`}
+        >
+          <span aria-hidden className="bg-border relative block h-0.5 w-16">
+            <span className="bg-fg-2 absolute inset-y-0 left-0" style={{ width: `${pct}%` }} />
+          </span>
+          <span className="text-fg-3 font-mono text-[0.625rem] leading-none">
+            {hit.similarity.toFixed(2)}
+          </span>
+        </span>
+      </div>
     </Link>
   );
 }
 
-function RelevanceBar({ value, max }: { value: number; max: number }) {
-  const pct = Math.max(8, Math.min(100, (value / max) * 100));
-  return (
-    <span
-      className="inline-flex shrink-0 items-center"
-      title={`Relevance ${value.toFixed(2)}`}
-      aria-hidden
-    >
-      <span className="bg-border/60 relative block h-1 w-16 overflow-hidden rounded-full">
-        <span
-          className="bg-foreground/70 absolute inset-y-0 left-0 rounded-full"
-          style={{ width: `${pct}%` }}
-        />
-      </span>
-    </span>
-  );
-}
-
 // ---------------------------------------------------------------------------
-// Empty / prompt / loading states
+// Empty / loading states
 // ---------------------------------------------------------------------------
-
-function ExamplePrompts({ onPick }: { onPick: (example: string) => void }) {
-  return (
-    <div className="space-y-4">
-      <p className="text-caption text-muted-foreground font-mono uppercase">Try</p>
-      <div className="flex flex-wrap gap-2">
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => onPick(example)}
-            className="border-border bg-card hover:bg-foreground/4 hover:border-border/80 text-foreground/80 hover:text-foreground ease-out-strong rounded-sm border px-3 py-1.5 text-[13px] transition-colors duration-150"
-          >
-            {example}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function NoResults({ query }: { query: string }) {
   return (
-    <div className="border-border/40 flex flex-col items-center justify-center rounded-sm border py-16 text-center">
-      <p className="text-caption text-muted-foreground mb-3 font-mono uppercase">No matches</p>
-      <h3 className="text-heading-md font-display text-foreground mb-2 font-medium">
+    <div className="border-border flex flex-col items-center rounded-[2px] border border-dashed px-6 py-16 text-center">
+      <p className="text-fg-3 mb-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.2em] uppercase">
+        No matches
+      </p>
+      <h2 className="font-display mb-3 text-[1.5rem] leading-tight font-medium">
         Nothing turned up for &ldquo;{query}&rdquo;
-      </h3>
-      <p className="text-body text-muted-foreground max-w-[46ch]">
+      </h2>
+      <p className="text-fg-2 max-w-[46ch] text-[0.9375rem] leading-[1.65] font-light">
         Try broader wording or a concept rather than exact contract language. Search matches
         meaning, so a plain-English phrase often works better than a quote.
       </p>
@@ -291,13 +281,13 @@ function NoResults({ query }: { query: string }) {
 
 function SearchSkeleton() {
   return (
-    <div className="space-y-4" aria-hidden>
-      <p className="text-caption text-muted-foreground animate-pulse font-mono uppercase">
+    <div aria-hidden>
+      <p className="text-fg-3 mb-5 animate-pulse font-mono text-[0.625rem] leading-none font-medium tracking-[0.2em] uppercase">
         Searching…
       </p>
-      <div className="space-y-2">
+      <div className="flex flex-col gap-px">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="border-border/40 bg-card h-20 animate-pulse rounded-sm border" />
+          <div key={i} className="bg-hi h-20 animate-pulse rounded-[2px]" />
         ))}
       </div>
     </div>
@@ -319,6 +309,7 @@ function formatClauseType(snake: string): string {
     .join(" ");
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function firstSentence(text: string, max = 200): string {
   const clean = text.trim().replace(/\s+/g, " ");
   const match = clean.match(/^[^.!?]+[.!?]/);

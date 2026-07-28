@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { ApiKeysSection } from "@/components/settings/api-keys-section";
@@ -15,20 +14,23 @@ interface Props {
 
 export function SettingsView({ initialName, email, image }: Props) {
   return (
-    <div className="space-y-10">
+    <div className="max-w-[1080px]">
       <header>
-        <p className="text-caption text-muted-foreground mb-3 font-mono uppercase">Account</p>
-        <h2 className="text-heading-lg font-display text-foreground font-medium">Settings</h2>
-        <p className="text-body text-muted-foreground mt-2 max-w-[60ch]">
-          Manage your profile, appearance, and account security.
+        <h1 className="font-display text-[1.875rem] leading-tight font-medium tracking-[-0.03em] md:text-[2.375rem] md:leading-[1.08]">
+          Settings
+        </h1>
+        <p className="text-fg-2 mt-2 text-[0.9375rem] leading-[1.6] font-light md:text-[1rem]">
+          Your account, your keys, your data.
         </p>
       </header>
 
-      <ProfileSection initialName={initialName} email={email} image={image} />
-      <SecuritySection />
-      <ApiKeysSection />
-      <AppearanceSection />
-      <DangerZoneSection />
+      <div className="mt-10">
+        <ProfileSection initialName={initialName} email={email} image={image} />
+        <SecuritySection />
+        <ApiKeysSection />
+        <AppearanceSection />
+        <DangerZoneSection />
+      </div>
     </div>
   );
 }
@@ -71,34 +73,34 @@ function ProfileSection({ initialName, email, image }: Props) {
   };
 
   return (
-    <SettingsSection
-      label="Profile"
-      title="Your details"
-      description="How you appear across ClauseGuard."
-    >
-      <div className="flex items-center gap-4">
-        <div className="bg-muted text-foreground relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-sm">
+    <SettingsSection label="Profile" description="How you appear across ClauseGuard.">
+      <div className="mb-9 flex items-center gap-5">
+        <div className="bg-foreground text-background relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xs">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={image} alt="" className="size-full object-cover" />
           ) : (
-            <span className="font-mono text-[13px] uppercase">{initials}</span>
+            <span className="font-mono text-[1.25rem] leading-none font-medium uppercase">
+              {initials}
+            </span>
           )}
         </div>
         <div className="min-w-0">
-          <p className="text-body-sm text-foreground truncate font-medium">{initialName || "—"}</p>
-          <p className="text-body-sm text-muted-foreground truncate">{email}</p>
+          <p className="text-foreground truncate text-[0.9375rem] leading-none font-medium">
+            {initialName || "—"}
+          </p>
+          <p className="text-fg-3 mt-2 truncate text-[0.875rem] leading-none font-light">{email}</p>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label
-          htmlFor="display-name"
-          className="text-caption text-muted-foreground block font-mono uppercase"
-        >
-          Display name
-        </label>
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+        <div className="min-w-0 flex-1">
+          <label
+            htmlFor="display-name"
+            className="text-fg-3 mb-3 block font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase"
+          >
+            Display name
+          </label>
           <input
             id="display-name"
             type="text"
@@ -109,27 +111,35 @@ function ProfileSection({ initialName, email, image }: Props) {
               setError(null);
             }}
             maxLength={80}
-            className="border-border bg-card text-foreground focus-visible:border-foreground focus-visible:ring-foreground/30 min-w-0 flex-1 rounded-sm border px-3 py-2 text-[14px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
+            className="border-border focus:border-foreground text-foreground w-full border-0 border-b bg-transparent py-2.5 text-[1rem] leading-[1.3] transition-colors duration-150 outline-none"
           />
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={!dirty || isSaving}
-            className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
-          >
-            {isSaving ? "Saving…" : "Save"}
-          </button>
         </div>
-        {error && <p className="text-destructive text-body-sm">{error}</p>}
-        {saved && !error && <p className="text-muted-foreground text-body-sm">Saved.</p>}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={!dirty || isSaving}
+          className="bg-foreground text-background shrink-0 rounded-[2px] px-5 py-3.5 text-[0.8125rem] leading-none font-medium transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
+        >
+          {isSaving ? "Saving…" : "Save"}
+        </button>
       </div>
 
-      <div className="space-y-1.5">
-        <p className="text-caption text-muted-foreground font-mono uppercase">Email</p>
-        <p className="text-body-sm text-foreground/85">{email}</p>
-        <p className="text-caption text-muted-foreground/70 leading-relaxed normal-case">
-          Changing your email requires a verification step, which will be available once email
-          delivery is configured.
+      {error && <p className="text-destructive-ink mt-3 text-[0.875rem] font-light">{error}</p>}
+      {saved && !error && (
+        <p className="text-fg-3 mt-3 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+          Saved
+        </p>
+      )}
+
+      <div className="mt-8">
+        <p className="text-fg-3 mb-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+          Email
+        </p>
+        <p className="border-line-2 text-fg-2 border-b py-2.5 text-[1rem] leading-[1.3] font-light">
+          {email}
+        </p>
+        <p className="text-fg-4 mt-2.5 font-mono text-[0.625rem] leading-[1.6] tracking-[0.12em] uppercase">
+          Email is tied to your sign-in and can&rsquo;t be changed here
         </p>
       </div>
     </SettingsSection>
@@ -157,9 +167,28 @@ function SecuritySection() {
     }
   }, []);
 
+  // Inline loader with a cancellation guard rather than calling refresh()
+  // from the effect. Same pattern as api-keys-section: keeps setState out
+  // of the effect body's dependency chain and avoids writing to state after
+  // unmount. `refresh` stays for the onChanged callbacks below.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await authClient.listAccounts();
+        if (cancelled) return;
+        setProviders(extractProviders(res));
+        setLoadError(null);
+      } catch {
+        if (cancelled) return;
+        setProviders([]);
+        setLoadError("Couldn't load your sign-in methods.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const hasPassword = providers?.includes("credential") ?? false;
   const googleConnected = providers?.includes("google") ?? false;
@@ -168,15 +197,13 @@ function SecuritySection() {
   const canDisconnectGoogle = hasPassword;
 
   return (
-    <SettingsSection
-      label="Security"
-      title="Sign-in & password"
-      description="How you access your account."
-    >
+    <SettingsSection label="Security" description="How you access your account.">
       {providers === null ? (
-        <p className="text-body-sm text-muted-foreground animate-pulse">Loading…</p>
+        <p className="text-fg-3 animate-pulse font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+          Loading
+        </p>
       ) : loadError ? (
-        <p className="text-destructive text-body-sm">{loadError}</p>
+        <p className="text-destructive-ink text-[0.875rem] font-light">{loadError}</p>
       ) : (
         <>
           <PasswordCard hasPassword={hasPassword} onChanged={refresh} />
@@ -243,74 +270,79 @@ export function PasswordCard({
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <p className="text-body-sm text-foreground font-medium">Change password</p>
-        <p className="text-body-sm text-muted-foreground mt-0.5">
-          Update the password you use to sign in.
-        </p>
+    <div>
+      <p className="text-foreground text-[0.9375rem] leading-none font-medium">Change password</p>
+      <p className="text-fg-3 mt-2.5 text-[0.875rem] leading-none font-light">
+        Update the password you use to sign in.
+      </p>
+
+      <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Field
+          id="current-password"
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          value={current}
+          onChange={setCurrent}
+        />
+        <Field
+          id="new-password"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          value={next}
+          onChange={(v) => {
+            setNext(v);
+            setDone(false);
+            setError(null);
+          }}
+        />
+        <Field
+          id="confirm-password"
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={setConfirm}
+        />
       </div>
 
-      <Field
-        id="current-password"
-        label="Current password"
-        type="password"
-        autoComplete="current-password"
-        value={current}
-        onChange={setCurrent}
-      />
-      <Field
-        id="new-password"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        value={next}
-        onChange={(v) => {
-          setNext(v);
-          setDone(false);
-          setError(null);
-        }}
-      />
-      <Field
-        id="confirm-password"
-        label="Confirm new password"
-        type="password"
-        autoComplete="new-password"
-        value={confirm}
-        onChange={setConfirm}
-      />
-
       {next.length > 0 && next.length < PASSWORD_MIN_LENGTH && (
-        <p className="text-muted-foreground text-body-sm">
+        <p className="text-fg-3 mt-3 text-[0.875rem] font-light">
           Use at least {PASSWORD_MIN_LENGTH} characters.
         </p>
       )}
       {confirm.length > 0 && next !== confirm && (
-        <p className="text-muted-foreground text-body-sm">Passwords don&rsquo;t match.</p>
+        <p className="text-fg-3 mt-3 text-[0.875rem] font-light">Passwords don&rsquo;t match.</p>
       )}
 
-      <label className="flex cursor-pointer items-center gap-2.5">
+      <label className="mt-6 flex w-fit cursor-pointer items-center gap-3">
         <input
           type="checkbox"
           checked={revokeOthers}
           onChange={(e) => setRevokeOthers(e.target.checked)}
-          className="accent-foreground size-3.5"
+          className="accent-foreground size-3.5 rounded-none"
         />
-        <span className="text-body-sm text-muted-foreground">Sign out other devices</span>
+        <span className="text-fg-2 text-[0.875rem] font-light">Sign out other devices</span>
       </label>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={submit}
           disabled={!valid || busy}
-          className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+          className="bg-foreground text-background rounded-[2px] px-5 py-3.5 text-[0.8125rem] leading-none font-medium transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
         >
           {busy ? "Saving…" : "Update password"}
         </button>
-        {done && !error && <span className="text-muted-foreground text-body-sm">Saved.</span>}
+        {done && !error && (
+          <span className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+            Saved
+          </span>
+        )}
       </div>
-      {error && <p className="text-destructive text-body-sm">{error}</p>}
+
+      {error && <p className="text-destructive-ink mt-3 text-[0.875rem] font-light">{error}</p>}
     </div>
   );
 }
@@ -355,60 +387,65 @@ function SetPasswordForm({ onChanged }: { onChanged: () => void }) {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <p className="text-body-sm text-foreground font-medium">Set a password</p>
-        <p className="text-body-sm text-muted-foreground mt-0.5 leading-relaxed">
-          You signed in with Google. Add a password to also sign in with your email.
-        </p>
+    <div>
+      <p className="text-foreground text-[0.9375rem] leading-none font-medium">Set a password</p>
+      <p className="text-fg-3 mt-2.5 max-w-[52ch] text-[0.875rem] leading-[1.6] font-light">
+        You signed in with Google. Add a password to also sign in with your email.
+      </p>
+
+      <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Field
+          id="set-new-password"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          value={next}
+          onChange={(v) => {
+            setNext(v);
+            setDone(false);
+            setError(null);
+          }}
+        />
+        <Field
+          id="set-confirm-password"
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(v) => {
+            setConfirm(v);
+            setDone(false);
+            setError(null);
+          }}
+        />
       </div>
 
-      <Field
-        id="set-new-password"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        value={next}
-        onChange={(v) => {
-          setNext(v);
-          setDone(false);
-          setError(null);
-        }}
-      />
-      <Field
-        id="set-confirm-password"
-        label="Confirm password"
-        type="password"
-        autoComplete="new-password"
-        value={confirm}
-        onChange={(v) => {
-          setConfirm(v);
-          setDone(false);
-          setError(null);
-        }}
-      />
-
       {next.length > 0 && next.length < PASSWORD_MIN_LENGTH && (
-        <p className="text-muted-foreground text-body-sm">
+        <p className="text-fg-3 mt-3 text-[0.875rem] font-light">
           Use at least {PASSWORD_MIN_LENGTH} characters.
         </p>
       )}
       {confirm.length > 0 && next !== confirm && (
-        <p className="text-muted-foreground text-body-sm">Passwords don&rsquo;t match.</p>
+        <p className="text-fg-3 mt-3 text-[0.875rem] font-light">Passwords don&rsquo;t match.</p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={submit}
           disabled={!valid || busy}
-          className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+          className="bg-foreground text-background rounded-[2px] px-5 py-3.5 text-[0.8125rem] leading-none font-medium transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
         >
           {busy ? "Saving…" : "Set password"}
         </button>
-        {done && !error && <span className="text-muted-foreground text-body-sm">Saved.</span>}
+        {done && !error && (
+          <span className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+            Saved
+          </span>
+        )}
       </div>
-      {error && <p className="text-destructive text-body-sm">{error}</p>}
+
+      {error && <p className="text-destructive-ink mt-3 text-[0.875rem] font-light">{error}</p>}
     </div>
   );
 }
@@ -455,22 +492,26 @@ export function ConnectedAccounts({
   };
 
   return (
-    <div className="border-border/40 border-t pt-6">
-      <p className="text-body-sm text-foreground font-medium">Connected accounts</p>
-      <div className="border-border/40 mt-3 flex items-center justify-between gap-4 rounded-sm border px-4 py-3">
+    <div className="border-border mt-9 border-t pt-8">
+      <p className="text-fg-3 mb-4 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+        Connected accounts
+      </p>
+
+      <div className="border-border flex items-center justify-between gap-4 rounded-[2px] border px-5 py-4">
         <div className="min-w-0">
-          <p className="text-body-sm text-foreground font-medium">Google</p>
-          <p className="text-body-sm text-muted-foreground">
+          <p className="text-foreground text-[0.9375rem] leading-none font-medium">Google</p>
+          <p className="text-fg-3 mt-2 text-[0.875rem] leading-none font-light">
             {googleConnected ? "Connected" : "Not connected"}
           </p>
         </div>
+
         {googleConnected ? (
           <button
             type="button"
             onClick={disconnect}
             disabled={busy || !canDisconnect}
             title={canDisconnect ? undefined : "Set a password first so you don't lose access."}
-            className="border-border bg-card hover:bg-foreground/4 hover:border-border/80 text-foreground/90 hover:text-foreground shrink-0 rounded-sm border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40"
+            className="border-edge text-fg-2 hover:border-foreground/50 hover:text-foreground shrink-0 rounded-[2px] border px-4 py-2.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Disconnect
           </button>
@@ -479,19 +520,20 @@ export function ConnectedAccounts({
             type="button"
             onClick={connect}
             disabled={busy}
-            className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display shrink-0 rounded-sm border px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+            className="bg-foreground text-background shrink-0 rounded-[2px] px-4 py-3 text-[0.8125rem] leading-none font-medium transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
           >
             Connect
           </button>
         )}
       </div>
+
       {googleConnected && !canDisconnect && (
-        <p className="text-caption text-muted-foreground/70 mt-2 leading-relaxed normal-case">
+        <p className="text-fg-4 mt-3 max-w-[52ch] text-[0.8125rem] leading-[1.6] font-light">
           Google is currently your only way to sign in, so it can&rsquo;t be disconnected. Once
           password sign-in is available, you&rsquo;ll be able to remove it.
         </p>
       )}
-      {error && <p className="text-destructive text-body-sm mt-2">{error}</p>}
+      {error && <p className="text-destructive-ink mt-3 text-[0.875rem] font-light">{error}</p>}
     </div>
   );
 }
@@ -526,8 +568,11 @@ function Field({
   autoComplete?: string;
 }) {
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="text-caption text-muted-foreground block font-mono uppercase">
+    <div>
+      <label
+        htmlFor={id}
+        className="text-fg-3 mb-3 block font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase"
+      >
         {label}
       </label>
       <input
@@ -536,7 +581,9 @@ function Field({
         value={value}
         autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
-        className="border-border bg-card text-foreground focus-visible:border-foreground focus-visible:ring-foreground/30 w-full rounded-sm border px-3 py-2 text-[14px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
+        className={`border-border focus:border-foreground text-foreground w-full border-0 border-b bg-transparent py-2.5 text-[1rem] leading-[1.3] transition-colors duration-150 outline-none ${
+          type === "password" ? "tracking-[0.14em]" : ""
+        }`}
       />
     </div>
   );
@@ -555,42 +602,49 @@ const THEME_OPTIONS = [
 function AppearanceSection() {
   const { theme, setTheme } = useTheme();
 
+  // next-themes resolves from localStorage, so `theme` is undefined on the
+  // server and populated on the client. Rendering the selected state before
+  // hydration completes produces an aria-checked mismatch. useSyncExternalStore
+  // gives us "have we hydrated yet" with a server snapshot of false and a
+  // client snapshot of true, with no effect and no setState.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   return (
     <SettingsSection
       label="Appearance"
-      title="Theme"
       description="Bond-paper light or its charcoal reverse. System follows your device."
     >
-      <div className="space-y-2">
-        <p className="text-caption text-muted-foreground font-mono uppercase">Theme</p>
-        <div
-          role="radiogroup"
-          aria-label="Theme"
-          className="border-border inline-flex rounded-sm border p-0.5"
-        >
-          {THEME_OPTIONS.map((option) => {
-            // `theme` is undefined until next-themes hydrates; treat that as
-            // "no selection yet" so we never highlight the wrong option on
-            // first paint. No mount effect needed.
-            const active = theme === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setTheme(option.value)}
-                className={`ease-out-strong rounded-[3px] px-3.5 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 ${
-                  active
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+      <p className="text-fg-3 mb-3 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+        Theme
+      </p>
+      <div
+        role="radiogroup"
+        aria-label="Theme"
+        className="border-border inline-flex rounded-[2px] border p-1"
+      >
+        {THEME_OPTIONS.map((option) => {
+          const active = mounted && theme === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setTheme(option.value)}
+              className={`rounded-[2px] px-4 py-2 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 ${
+                active
+                  ? "bg-foreground text-background"
+                  : "text-fg-3 hover:text-foreground hover:bg-hi"
+              }`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
       </div>
     </SettingsSection>
   );
@@ -617,15 +671,11 @@ function DangerZoneSection() {
   };
 
   return (
-    <SettingsSection
-      label="Account"
-      title="Danger zone"
-      description="Session and account controls."
-    >
-      <div className="flex items-center justify-between gap-4">
+    <SettingsSection label="Account" description="Session and account controls.">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-body-sm text-foreground font-medium">Sign out</p>
-          <p className="text-body-sm text-muted-foreground mt-0.5">
+          <p className="text-foreground text-[0.9375rem] leading-none font-medium">Sign out</p>
+          <p className="text-fg-3 mt-2.5 text-[0.875rem] leading-none font-light">
             End your session on this device.
           </p>
         </div>
@@ -633,7 +683,7 @@ function DangerZoneSection() {
           type="button"
           onClick={signOut}
           disabled={signingOut}
-          className="border-border bg-card hover:bg-foreground/4 hover:border-border/80 text-foreground/90 hover:text-foreground shrink-0 rounded-sm border px-4 py-2 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 disabled:opacity-40"
+          className="border-edge text-fg-2 hover:border-foreground/50 hover:text-foreground shrink-0 rounded-[2px] border px-4 py-2.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 disabled:opacity-40"
         >
           {signingOut ? "Signing out…" : "Sign out"}
         </button>
@@ -685,11 +735,13 @@ function DeleteAccount() {
   };
 
   return (
-    <div className="border-destructive/30 border-t pt-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="border-destructive/30 mt-8 border-t pt-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-body-sm text-foreground font-medium">Delete account</p>
-          <p className="text-body-sm text-muted-foreground mt-0.5 leading-relaxed">
+          <p className="text-foreground text-[0.9375rem] leading-none font-medium">
+            Delete account
+          </p>
+          <p className="text-fg-3 mt-2.5 max-w-[52ch] text-[0.875rem] leading-[1.6] font-light">
             Permanently removes your account and every contract, clause, and file. This cannot be
             undone.
           </p>
@@ -698,7 +750,7 @@ function DeleteAccount() {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="border-destructive/40 text-destructive hover:bg-destructive/8 shrink-0 rounded-sm border px-4 py-2 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150"
+            className="border-destructive/40 text-destructive-ink hover:bg-destructive/10 shrink-0 rounded-[2px] border px-4 py-2.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150"
           >
             Delete
           </button>
@@ -706,13 +758,16 @@ function DeleteAccount() {
       </div>
 
       {confirming && (
-        <div className="border-destructive/30 bg-destructive/4 mt-4 space-y-3 rounded-sm border p-4">
+        <div className="border-destructive/30 bg-destructive/5 mt-5 rounded-[2px] border p-5">
           <label
             htmlFor="delete-confirm"
-            className="text-body-sm text-foreground block leading-relaxed"
+            className="text-foreground block text-[0.875rem] leading-[1.6] font-light"
           >
-            Type <span className="text-destructive font-mono font-medium">DELETE</span> to confirm.
-            This permanently removes your account and all data.
+            Type{" "}
+            <span className="text-destructive-ink font-mono font-medium tracking-[0.1em]">
+              DELETE
+            </span>{" "}
+            to confirm. This permanently removes your account and all data.
           </label>
           <input
             id="delete-confirm"
@@ -724,14 +779,14 @@ function DeleteAccount() {
               setConfirmText(e.target.value);
               setError(null);
             }}
-            className="border-border bg-card text-foreground focus-visible:border-destructive focus-visible:ring-destructive/30 w-full rounded-sm border px-3 py-2 text-[14px] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
+            className="border-border focus:border-destructive text-foreground mt-4 w-full border-0 border-b bg-transparent py-2.5 font-mono text-[0.9375rem] leading-[1.3] tracking-[0.1em] transition-colors duration-150 outline-none"
           />
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={submit}
               disabled={!canDelete || busy}
-              className="border-destructive bg-destructive text-background hover:bg-destructive/90 font-display rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99] disabled:opacity-40"
+              className="bg-destructive rounded-[2px] px-5 py-3.5 text-[0.8125rem] leading-none font-medium text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
             >
               {busy ? "Deleting…" : "Delete my account"}
             </button>
@@ -739,12 +794,12 @@ function DeleteAccount() {
               type="button"
               onClick={reset}
               disabled={busy}
-              className="text-muted-foreground hover:text-foreground font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 disabled:opacity-40"
+              className="text-fg-3 hover:text-foreground font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 disabled:opacity-40"
             >
               Cancel
             </button>
           </div>
-          {error && <p className="text-destructive text-body-sm">{error}</p>}
+          {error && <p className="text-destructive-ink mt-4 text-[0.875rem] font-light">{error}</p>}
         </div>
       )}
     </div>
@@ -757,31 +812,26 @@ function DeleteAccount() {
 
 function SettingsSection({
   label,
-  title,
   description,
   children,
 }: {
   label: string;
-  title: string;
   description?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="border-border/40 border-t pt-8">
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <div>
-          <p className="text-caption text-muted-foreground font-mono uppercase">{label}</p>
-          <h3 className="font-display text-foreground mt-2 text-[17px] font-medium tracking-[-0.01em]">
-            {title}
-          </h3>
-          {description && (
-            <p className="text-body-sm text-muted-foreground mt-1.5 max-w-[34ch] leading-relaxed">
-              {description}
-            </p>
-          )}
-        </div>
-        <div className="max-w-110 space-y-6">{children}</div>
+    <section className="border-border grid grid-cols-1 gap-6 border-t py-9 md:grid-cols-[190px_1fr] md:gap-12 md:py-11">
+      <div>
+        <h2 className="text-fg-3 font-mono text-[0.625rem] leading-[1.6] font-medium tracking-[0.2em] uppercase">
+          {label}
+        </h2>
+        {description && (
+          <p className="text-fg-4 mt-3 max-w-[34ch] text-[0.8125rem] leading-[1.6] font-light">
+            {description}
+          </p>
+        )}
       </div>
+      <div className="max-w-[600px]">{children}</div>
     </section>
   );
 }
