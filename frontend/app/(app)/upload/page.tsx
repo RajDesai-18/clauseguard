@@ -3,17 +3,16 @@ import { TrialMeter } from "@/components/upload/trial-meter";
 
 export default function UploadPage() {
   return (
-    <div className="space-y-10">
+    <div >
       <header>
-        <p className="text-caption text-muted-foreground mb-3 font-mono uppercase">New contract</p>
-        <h2 className="text-heading-lg font-display text-foreground font-medium">
-          Upload for <span className="font-editorial">analysis</span>
-        </h2>
-        <p className="text-body text-muted-foreground mt-2 max-w-[60ch]">
+        <h1 className="font-display text-[1.875rem] leading-tight font-medium tracking-[-0.03em] md:text-[2.375rem] md:leading-[1.08]">
+          Upload for analysis
+        </h1>
+        <p className="text-fg-2 mt-3.5 max-w-155 text-[0.9375rem] leading-[1.65] font-light md:text-[1rem]">
           ClauseGuard will parse the document, classify every clause, and return a risk breakdown
           with suggested redlines. The whole pass usually finishes in under a minute.
         </p>
-        <div className="mt-4">
+        <div className="mt-5">
           <TrialMeter />
         </div>
       </header>
