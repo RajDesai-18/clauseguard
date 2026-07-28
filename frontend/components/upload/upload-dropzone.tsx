@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { FileText, Upload as UploadIcon, X } from "lucide-react";
 import { uploadContract, ApiError } from "@/lib/api/api-client";
 
 const ACCEPTED_MIME = [
@@ -113,7 +112,7 @@ export function UploadDropzone() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="mt-9">
       <div
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -128,10 +127,10 @@ export function UploadDropzone() {
             inputRef.current?.click();
           }
         }}
-        className={`ease-out-strong relative flex min-h-80 cursor-pointer flex-col items-center justify-center rounded-sm border transition-colors duration-150 ${
+        className={`ease-out-strong relative flex cursor-pointer flex-col items-center rounded-[2px] border border-dashed px-8 py-16 text-center transition-colors duration-150 md:py-24 ${
           isDragging
-            ? "border-foreground bg-muted/60"
-            : "border-border bg-card hover:border-foreground/60 hover:bg-muted/30"
+            ? "border-foreground bg-hi"
+            : "border-edge hover:border-foreground/60 bg-gradient-to-b from-[var(--hi)] to-transparent to-60%"
         }`}
       >
         <input
@@ -143,19 +142,30 @@ export function UploadDropzone() {
           tabIndex={-1}
         />
 
-        <UploadIcon
-          className={`ease-out-strong mb-6 size-8 transition-colors duration-150 ${
-            isDragging ? "text-foreground" : "text-muted-foreground"
-          }`}
-          strokeWidth={1.25}
-        />
-        <p className="text-heading-lg font-display text-foreground mb-2 font-medium">
+        <span
+          aria-hidden
+          className="border-foreground flex size-[26px] items-center justify-center border-[1.5px]"
+        >
+          <span className="bg-foreground size-[9px]" />
+        </span>
+
+        <h2 className="font-display mt-6 mb-2.5 text-[1.5rem] leading-[1.15] font-medium tracking-[-0.024em] md:text-[1.75rem]">
           Drop a contract here
+        </h2>
+        <p className="text-fg-2 text-[0.9375rem] leading-[1.6] font-light md:text-[1rem]">
+          PDF or DOCX, up to 10 MB.
         </p>
-        <p className="text-body-sm text-muted-foreground max-w-[40ch] text-center">
-          PDF or DOCX, up to 10 MB. Click anywhere in this box to choose a file, or drag one in.
-        </p>
+
+        <span className="border-edge hover:bg-hi text-foreground mt-6 rounded-[2px] border px-6 py-3.5 text-[0.875rem] leading-none font-medium transition-colors duration-150">
+          Browse files
+        </span>
       </div>
+
+      <ul className="text-fg-3 mt-6 flex flex-col gap-2 font-mono text-[0.625rem] leading-[1.6] tracking-[0.14em] uppercase sm:flex-row sm:gap-8">
+        <li>NDA · MSA · SOW · DPA · Terms</li>
+        <li>Private to your account</li>
+        <li>Delete anytime</li>
+      </ul>
 
       {state.kind === "error" && <ErrorMessage message={state.message} />}
       {state.kind === "trial-exhausted" && <TrialExhaustedNotice message={state.message} />}
@@ -175,12 +185,17 @@ function FileSelected({
   onClear: () => void;
 }) {
   return (
-    <div className="space-y-6">
-      <div className="border-border bg-card flex items-center gap-4 rounded-sm border p-6">
-        <FileText className="text-muted-foreground size-6 shrink-0" strokeWidth={1.25} />
+    <div className="mt-9">
+      <div className="border-border bg-card shadow-float-sm flex items-center gap-3.5 rounded-[2px] border px-6 py-5">
+        <span
+          aria-hidden
+          className="border-fg-3 flex h-[18px] w-[14px] flex-none items-end justify-center border pb-1"
+        >
+          <span className="bg-fg-3 block h-px w-1.5" />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-body-sm text-foreground truncate font-medium">{file.name}</p>
-          <p className="text-caption text-muted-foreground mt-1 font-mono uppercase">
+          <p className="text-foreground truncate text-[0.9375rem] leading-none">{file.name}</p>
+          <p className="text-fg-3 mt-2 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
             {formatSize(file.size)} &middot; {fileKind(file)}
           </p>
         </div>
@@ -189,19 +204,19 @@ function FileSelected({
             type="button"
             onClick={onClear}
             aria-label="Remove file"
-            className="text-muted-foreground hover:text-foreground ease-out-strong transition-colors duration-150"
+            className="text-fg-3 hover:text-foreground shrink-0 font-mono text-[0.9375rem] leading-none transition-colors duration-150"
           >
-            <X className="size-5" strokeWidth={1.5} />
+            &times;
           </button>
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-5">
         <button
           type="button"
           onClick={onSubmit}
           disabled={uploading}
-          className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display ease-out-strong rounded-sm border px-5 py-2.5 text-[14px] font-medium transition-colors duration-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="bg-foreground text-background shadow-float-sm rounded-[2px] px-6 py-4 text-[0.875rem] leading-none font-medium transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {uploading ? "Uploading…" : "Analyze contract"}
         </button>
@@ -209,7 +224,7 @@ function FileSelected({
           <button
             type="button"
             onClick={onClear}
-            className="text-body-sm text-muted-foreground hover:text-foreground ease-out-strong transition-colors duration-150"
+            className="text-fg-2 hover:text-foreground text-[0.875rem] transition-colors duration-150"
           >
             Choose a different file
           </button>
@@ -221,21 +236,25 @@ function FileSelected({
 
 function ErrorMessage({ message }: { message: string }) {
   return (
-    <div className="border-destructive/40 bg-destructive/5 rounded-sm border px-4 py-3">
-      <p className="text-caption text-destructive mb-1 font-mono uppercase">Upload error</p>
-      <p className="text-body-sm text-foreground">{message}</p>
+    <div className="border-destructive/40 bg-destructive/5 mt-5 rounded-[2px] border px-4 py-3.5">
+      <p className="text-destructive-ink mb-1.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase">
+        Upload error
+      </p>
+      <p className="text-foreground text-[0.875rem] font-light">{message}</p>
     </div>
   );
 }
 
 function TrialExhaustedNotice({ message }: { message: string }) {
   return (
-    <div className="border-border bg-card rounded-sm border px-4 py-4">
-      <p className="text-caption text-muted-foreground mb-1 font-mono uppercase">Free trial used</p>
-      <p className="text-body-sm text-foreground mb-3">{message}</p>
+    <div className="border-border bg-card shadow-float-sm mt-5 rounded-[2px] border px-5 py-5">
+      <p className="text-fg-3 mb-2 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase">
+        Free trial used
+      </p>
+      <p className="text-foreground mb-4 text-[0.9375rem] leading-[1.6] font-light">{message}</p>
       <Link
         href="/settings#api-keys"
-        className="border-foreground bg-foreground text-background hover:bg-foreground/90 font-display inline-block rounded-sm border px-4 py-2 text-[13px] font-medium transition-colors duration-150 active:scale-[0.99]"
+        className="bg-foreground text-background inline-block rounded-[2px] px-5 py-3 text-[0.8125rem] leading-none font-medium transition-opacity duration-150 hover:opacity-90"
       >
         Add your API key
       </Link>

@@ -37,40 +37,39 @@ export function AccountMenu({ name, email, image }: AccountMenuProps) {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={`Account menu for ${name || email}`}
-        className="bg-muted text-foreground hover:bg-muted/80 focus-visible:ring-foreground focus-visible:ring-offset-background data-[state=open]:bg-muted/80 relative flex size-8 items-center justify-center overflow-hidden rounded-sm transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-        style={{
-          boxShadow: "inset 0 1px 0 0 rgb(0 0 0 / 0.04), inset 0 -1px 0 0 rgb(255 255 255 / 0.4)",
-        }}
+        className="bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-edge focus-visible:ring-offset-background data-[state=open]:bg-foreground/90 relative flex size-[30px] items-center justify-center overflow-hidden rounded-[2px] transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
       >
         {image ? (
-          // Using <img> rather than next/image: avatars are tiny (32px),
+          // Using <img> rather than next/image: avatars are tiny (30px),
           // come from an external host (Google), and the overhead of the
           // next/image loader outweighs the benefit at this size.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" className="size-full object-cover" />
         ) : (
-          <span className="text-caption font-mono uppercase">{initials}</span>
+          <span className="font-mono text-[0.75rem] leading-none font-medium">{initials}</span>
         )}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="border-border/60 bg-background w-[240px] rounded-none border p-0 shadow-none ring-0"
+        className="border-border bg-popover shadow-float-sm w-[240px] rounded-[2px] border p-0"
       >
         <div className="px-4 pt-4 pb-3">
-          <p className="text-caption text-muted-foreground font-mono uppercase">Signed in as</p>
-          <p className="font-display text-body-sm text-foreground mt-1 font-medium">{name}</p>
-          <p className="text-body-sm text-muted-foreground mt-0.5 truncate">{email}</p>
+          <p className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.16em] uppercase">
+            Signed in as
+          </p>
+          <p className="font-display text-foreground mt-2 text-[0.875rem] font-medium">{name}</p>
+          <p className="text-fg-3 mt-0.5 truncate text-[0.875rem] font-light">{email}</p>
         </div>
 
-        <DropdownMenuSeparator className="bg-border/60 mx-0 my-0 h-px" />
+        <DropdownMenuSeparator className="bg-border mx-0 my-0 h-px" />
 
         <div className="p-1">
           <DropdownMenuItem asChild>
             <Link
               href="/settings"
-              className="text-caption text-foreground/85 focus:bg-muted/60 focus:text-foreground cursor-pointer rounded-none px-3 py-2 font-mono tracking-[0.12em] uppercase transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="text-fg-2 focus:bg-hi focus:text-foreground cursor-pointer rounded-[2px] px-3 py-2 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
             >
               Settings
             </Link>
@@ -85,7 +84,7 @@ export function AccountMenu({ name, email, image }: AccountMenuProps) {
               e.preventDefault();
               handleSignOut();
             }}
-            className="text-caption text-foreground/85 focus:bg-destructive/10 focus:text-destructive cursor-pointer rounded-none px-3 py-2 font-mono tracking-[0.12em] uppercase transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[disabled]:pointer-events-none data-[disabled]:opacity-60"
+            className="text-fg-2 focus:bg-destructive/10 focus:text-destructive-ink cursor-pointer rounded-[2px] px-3 py-2 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[disabled]:pointer-events-none data-[disabled]:opacity-60"
           >
             {isSigningOut ? "Signing out..." : "Sign out"}
           </DropdownMenuItem>

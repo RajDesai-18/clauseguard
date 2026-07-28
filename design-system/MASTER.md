@@ -1,501 +1,493 @@
 # ClauseGuard Design System
-_v1.4 — July 2026_
 
-The single source of truth for visual, typographic, and interactive decisions.
-When building a new page or component, consult this document first. Deviations
-from this system require a discussed reason.
+**Version 2.0** | July 2026
+
+This document is the source of truth for ClauseGuard's visual language.
+Lock a decision here before writing UI code. If the code and this
+document disagree, one of them is wrong and the disagreement gets
+resolved, never left to drift.
+
+Values were measured from the Phase 10 design export (sixteen screen
+files, desktop and mobile, both themes), then amended during
+implementation where building revealed something the design could not.
+Amendments are marked **[impl]** and explained rather than silently
+applied.
 
 ---
 
 ## Philosophy
 
-**Dark editorial bond paper.** ClauseGuard reads like a well-designed
-magazine printed on warm ivory stock. The aesthetic is refined minimalism
-executed with precision, not maximalism. Every choice has a reason. The
-product is a tool, not spectacle.
+ClauseGuard reviews contracts for people who are not lawyers. The
+interface has one job before any other: make someone trust a machine's
+reading of a document they are about to sign.
 
-**Design principles**
+That produces three commitments.
 
-- **The document is the metaphor.** Bond paper texture, margin rule, section
-  numbers, editorial pull-quotes, masthead colophon. The product is visually
-  adjacent to what it analyzes.
-- **Monochrome except where it matters.** Risk colors (green/amber/coral)
-  appear ONLY inside analyzed content. Marketing and structural UI is pure
-  ink-on-paper.
-- **Italics are precious.** Gambetta Italic appears sparingly — once in a
-  headline, once in a pull-quote, never as body treatment. It carries weight
-  because it's rare.
-- **Motion responds to action.** Hover and press states animate. Elements do
-  not animate on mount or scroll. No theater.
-- **Explicit rhythm over viewport gymnastics.** No `min-h-screen` on content
-  sections. Every section uses the same padding scale so rhythm is
-  predictable and scales with breakpoints, not content size.
+**Documents, not dashboards.** The subject is a piece of paper with
+legal weight. The interface borrows from print: crisp edges, tight
+radii, generous measure, typographic hierarchy doing the work that color
+and boxes do elsewhere. It does not borrow from analytics tooling.
+
+**Restraint is the trust signal.** Risk is communicated by a small,
+strictly scoped palette on a small number of elements. An interface that
+shouts everywhere cannot shout where it matters.
+
+**Legibility over atmosphere in the app.** Marketing may have weather.
+The application is a workbench: flat, quiet, readable for long stretches.
+
+### What this is not
+
+Not a SaaS template. Not a legal-tech skeuomorph (no faux parchment, no
+gavel iconography, no serif-everything). Not a dashboard of card grids
+and sparklines.
 
 ---
 
-## Color
+## Registers
 
-**Light mode (primary)**
+Two registers. Most rules are shared; a few are not.
 
-| Token               | Value                   | Use                         |
-|---------------------|-------------------------|-----------------------------|
-| `--background`      | `oklch(0.965 0.006 85)` | Page surface (ivory paper)  |
-| `--foreground`      | `oklch(0.18 0.006 50)`  | Ink                         |
-| `--muted-foreground`| `oklch(0.45 0.006 50)`  | Secondary text, captions    |
-| `--border`          | `foreground / 14%`      | Default divider             |
-| `--paper`           | `oklch(0.965 0.006 85)` | Inset surfaces              |
-| `--paper-rule`      | `foreground / 22%`      | Margin rule                 |
+| | Marketing (`/`, `(auth)`) | Application (`(app)`) |
+|---|---|---|
+| Atmosphere | Radial washes, layered gradients, full elevation | Flat surfaces, `shadow-float-sm` on overlays only |
+| Density | Generous, 104px section rhythm | Compact, 40px gutters |
+| Serif accent | Once per page | Rare, usually zero |
+| Type ceiling | 88px hero | 42px page title |
+| Risk color | Specimen section only | Pills, clause marks, risk stat numbers |
+| Nav type | `ui` (Outfit, sentence case) | `label-lg` (mono, uppercase) |
 
-**Dark mode**
-
-| Token               | Value                   | Use                         |
-|---------------------|-------------------------|-----------------------------|
-| `--background`      | `oklch(0.165 0.004 180)`| Page surface (dark paper)   |
-| `--foreground`      | `oklch(0.93 0.008 85)`  | Ink                         |
-| `--muted-foreground`| `oklch(0.68 0.008 85)`  | Secondary text              |
-
-**Risk palette (analysis contexts only)**
-
-| Risk   | Foreground              | Soft background              |
-|--------|-------------------------|------------------------------|
-| Low    | `oklch(0.48 0.09 155)`  | `oklch(0.93 0.025 155)`      |
-| Medium | `oklch(0.6 0.13 72)`    | `oklch(0.94 0.035 72)`       |
-| High   | `oklch(0.48 0.17 25)`   | `oklch(0.94 0.04 25)`        |
-
-Risk colors NEVER appear on marketing pages, buttons, links, or structural UI.
+The split is **loose by intent**: both registers may draw on the full
+token set, and the table describes typical usage rather than a hard
+boundary. The one rule that is hard, in both registers, is risk color
+scoping.
 
 ---
 
 ## Typography
 
-**Fonts**
+### Families
 
-| Role     | Family        | Source    | Usage                                   |
-|----------|---------------|-----------|-----------------------------------------|
-| Display  | Space Grotesk | Local     | Headlines, logo wordmark, button labels |
-| Sans     | Outfit        | Local     | Body copy, long-form text               |
-| Mono     | Azeret Mono   | Local     | Captions, nav items, section numbers    |
-| Editorial| Gambetta      | Local     | Italic accent only, used sparingly      |
+| Role | Family | Weights | Notes |
+|---|---|---|---|
+| Display | **Instrument Sans** | 400 to 700 | Variable, `wdth` pinned to 100 |
+| Body | **Outfit** | 100 to 900 | Variable |
+| Mono | **Azeret Mono** | 100 to 900 | Variable |
+| Accent | **Instrument Serif Italic** | 400 only | **Static font** |
 
-**Type scale**
+All self-hosted as woff2 in `public/fonts/` with `font-display: swap`,
+alongside their OFL license files. Never load from the Google CDN: it
+costs a third-party connection on first paint and puts a font request on
+the critical path.
 
-Available as Tailwind utilities (`text-display-xl`, `text-heading-lg`, etc).
-Fluid via `clamp(mobile, base + vw, desktop)`.
+**[impl] Two font facts that constrain usage:**
 
-| Tier          | Mobile (375px) | Desktop (1440px) | Line-height | Tracking  | Usage                                  |
-|---------------|----------------|------------------|-------------|-----------|----------------------------------------|
-| `display-xl`  | 44px           | 96px             | 1.0         | -0.035em  | Hero H1 only                           |
-| `display-lg`  | 30px           | 60px             | 1.05        | -0.028em  | Section H2s, Provenance pull-quote     |
-| `display-md`  | 48px           | 88px             | 0.9         | -0.04em   | Stat numbers (e.g. "30%")              |
-| `heading-lg`  | 22px           | 28px             | 1.1         | -0.02em   | Step titles in Process                 |
-| `heading-md`  | 16px           | 17px             | 1.2         | -0.01em   | Annotation titles                      |
-| `body-lg`     | 16px           | 18px             | 1.65        | 0         | Hero body, Provenance supporting prose |
-| `body`        | 14px           | 15px             | 1.65        | 0         | Section body text                      |
-| `body-sm`     | 13px           | 14px             | 1.55        | 0         | Card body, annotation body, footer     |
-| `caption`     | 10px           | 11px             | 1.4         | 0.22em    | Mono captions, step labels, meta rail  |
-| `micro`       | 10px           | 10px             | 1.4         | 0.16em    | Footer copyright                       |
+- **Instrument Sans has no weight 300.** The `@font-face` range must be
+  `400 700`. Declaring `300 700` produces synthetic interpolation below
+  400.
+- **Instrument Serif Italic is static at 400.** Requesting 500 triggers
+  synthetic bolding, a fake smeared weight the browser fabricates.
+  `.font-editorial` is weight 400.
 
-**Typography rules**
+**On the display face.** v1.x used Space Grotesk, replaced in v2.0
+because it has become a generic signifier of the developer-portfolio
+aesthetic. Instrument Sans pairs with Instrument Serif as a designed
+superfamily, so display and accent share a drawing logic. Gambetta is
+retired.
 
-- Display headings use `font-display` (Space Grotesk) with letter-spacing tight
-- Body uses `font-sans` (Outfit) with no tracking
-- Captions use `font-mono` (Azeret Mono), uppercase, wide tracking
-- Italic accent uses `.font-editorial` (Gambetta italic 500) — max 2 usages per view
-- Hero h1 breaks to 3 lines with muted middle line
-- Section H2s use the editorial italic on ONE key word (never the whole heading)
+### Scale
+
+Measured at 1440, fluid via `clamp()` down to the 390 reference.
+
+**Display (Instrument Sans, weight 500 unless noted)**
+
+| Token | Size / line-height | Usage |
+|---|---|---|
+| `display-hero` | 88px / 1.02 | Landing hero, once per site |
+| `display-1` | 44px / 1.1 | Landing section headings |
+| `display-2` | 42px / 1.06 | App page titles |
+| `display-3` | 30px / 1.12 | Sub-section headings |
+| `display-4` | 27px / 1.15 | Card group headings |
+| `display-5` | 22px / 1.15 | Panel headings |
+| `title-md` | 17px / 1 | Card titles |
+| `title-sm` | 15px / 1, weight 600 | Dense list titles |
+
+**Body (Outfit)**
+
+| Token | Size / line-height / weight | Usage |
+|---|---|---|
+| `prose-lg` | 17px / 1.55 / 300 | Landing lede |
+| `prose` | 16px / 1.7 / 300 | Long-form, clause explanations |
+| `prose-sm` | 15px / 1.7 / 300 | Secondary long-form |
+| `ui` | 15px / 1.35 / 400 | Buttons, marketing nav, general UI |
+| `ui-sm` | 14px / 1.4 / 400 | Dense UI, table cells |
+| `ui-xs` | 13px / 1.4 / 400 | Captions, helper text |
+
+Weight 300 for reading, 400 for interface. A 300-weight button label
+reads as broken; a 400-weight paragraph reads as heavy.
+
+**Mono (Azeret Mono)**
+
+| Token | Size / weight / tracking | Usage |
+|---|---|---|
+| `label` | 10px / 500 / `.16em` | Section eyebrows, field labels, status |
+| `label-lg` | 11px / 500 / `.14em` | App rail items, tab labels |
+| `data` | 13px / 400 / `0` | IDs, hashes, timestamps, counts |
+| `data-lg` | 15px / 500 / `0` | Stat figures |
+
+`label` and `label-lg` are always uppercase; `data` never is.
+
+**[impl] `label-lg` covers the application rail, not the marketing nav.**
+The marketing nav uses `ui`: Outfit 15px, sentence case.
+
+Mono carries the editorial voice in v2.0, roughly one label per distinct
+region of a screen. It replaces the retired catalogue-number apparatus.
+
+**Accent (Instrument Serif Italic)**
+
+Approximately **once per page**, as emphasis inside a display or prose
+line. Never a full heading, never a paragraph, never in app chrome,
+never twice in one viewport.
+
+### Tracking
+
+| Context | Value |
+|---|---|
+| Display 60px+ | `-0.03em` to `-0.025em` |
+| Display 22 to 59px | `-0.022em` to `-0.012em` |
+| Display below 22px | `-0.008em` |
+| Body | `0` |
+| Mono labels | `.14em` to `.2em` |
+| Mono data | `0` |
+
+Display tracking was loosened from the design's measured values by about
+`.01em`, because those were tuned against Space Grotesk and Instrument
+Sans sets tighter.
 
 ---
 
-## Spacing
+## Color
 
-**8px grid baseline.** All spacing values are multiples of 4 (half-step) or 8.
+### Token architecture
 
-**Named internal spacing**
+Three layers, and the boundaries matter.
 
-| Token           | Value  | Usage                                          |
-|-----------------|--------|------------------------------------------------|
-| `space-tight`   | 16px   | Caption → heading, heading → body gap          |
-| `space-normal`  | 32px   | Body → content blocks, card internal gaps      |
-| `space-loose`   | 64px   | Major content blocks within a section          |
+1. **Raw values** live in `:root` and `.dark` in `globals.css`. Nothing
+   outside `globals.css` references a hex.
+2. **shadcn semantic names** (`--background`, `--foreground`, `--card`,
+   `--border`, `--input`, `--ring`, `--muted`, `--accent`,
+   `--destructive`) carry those values. Load-bearing: every shadcn
+   primitive references them. Do not rename.
+3. **ClauseGuard extensions** name concepts shadcn has no word for:
+   `--rail`, `--field`, `--mark`, `--edge`, `--hi`, `--scrim`, the ink
+   ladder, and the risk scale. Additive only.
 
-**Section padding (UNIFIED across all content sections)**
+**Never alias.** `--ground` is `--background`; two names for one value
+is how a token system rots.
 
-Every content section uses the same vertical padding scale. This is the single
-most important rule for maintaining consistent scroll rhythm.
+**Theme selector is `.dark`**, applied by next-themes to `<html>`, with
+`:root` as light. The design export uses the inverse; that is a
+mechanical inversion of values, not a design difference, and must not be
+copied. `@custom-variant dark (&:is(.dark *))` and every shadcn
+primitive depend on the `.dark` class.
 
-```
-py-32 md:py-40 lg:py-48 xl:py-56
-```
+### Surfaces
 
-| Breakpoint | Padding  |
-|------------|----------|
-| base       | 128px    |
-| md (768+)  | 160px    |
-| lg (1024+) | 192px    |
-| xl (1280+) | 224px    |
+**[impl] Warmed one step ("Manila") in both themes.** The design's dark
+ramp was a faintly olive neutral (R-B of 1) while its light ramp was
+warm (R-B of 8), so the themes disagreed. Light now runs R-B 14, dark
+R-B 5.
 
-There is NO `min-h-screen` on any section. Hero and Provenance previously
-used it — that decision was reversed in v1.1 because it produced irregular
-gaps on wide monitors. Explicit padding produces predictable rhythm.
+| Token | Light | Dark |
+|---|---|---|
+| `--background` | `#f8f4ea` | `#151410` |
+| `--card` | `#fffdf6` | `#1c1b16` |
+| `--card-raised` | `#f2ece0` | `#201e18` |
+| `--rail` | `#eee8da` | `#12110d` |
+| `--field` | `rgba(20,22,19,.03)` | `rgba(247,245,239,.04)` |
+| `--hi` | `rgba(20,22,19,.045)` | `rgba(247,245,239,.06)` |
+| `--mark` | `rgba(20,22,19,.11)` | `rgba(247,245,239,.14)` |
+| `--scrim` | `rgba(20,22,19,.4)` | `rgba(8,9,7,.66)` |
 
-**Horizontal layout**
+`--rail` recedes from `--background` in both themes; the navigation
+never floats.
 
-- Content max-width: `1400px` (page wrapper in RootLayout)
-- Section inner max-width: `1200px` (varies by section)
-- Responsive left padding (margin-rule clearance):
-  - Mobile: `px-6 pl-14`
-  - Tablet: `md:px-10 md:pl-24`
-  - Desktop: `xl:pl-28`
-- Right padding always matches left
+**Known asymmetry.** Luminance separation between `--rail` and
+`--background` is about 9.7 in light but 0.14 in dark: near black, small
+RGB steps produce almost no perceived difference. The rail reads as a
+panel in light and as an edge in dark. Dropping dark `--rail` to roughly
+`#0d0c09` would bring it to about 0.9 if parity is wanted.
 
----
+### Ink
 
-## Sections (landing page composition)
+A four-step ladder. Every text color in the product is one of these.
 
-Four sections, each with a deliberately different layout gesture for
-scrolling variety.
+| Token | Light | Dark | Usage |
+|---|---|---|---|
+| `--foreground` | `#141613` | `#f7f5ef` | Primary text |
+| `--fg-2` | `rgba(20,22,19,.7)` | `rgba(247,245,239,.66)` | Body prose, secondary, **all mono labels** |
+| `--fg-3` | `rgba(20,22,19,.5)` | `rgba(247,245,239,.44)` | Supporting metadata |
+| `--fg-4` | `rgba(20,22,19,.34)` | `rgba(247,245,239,.3)` | Placeholders, disabled |
 
-| Section          | Gesture                                                        |
-|------------------|----------------------------------------------------------------|
-| Hero (001)       | Left-aligned, 60% column, CTA + ghost link below               |
-| Specimen (002)   | Right-aligned caption, asymmetric two-column (1.3:1), paper card |
-| Process (003)    | Inline-left caption, full-width heading, 4-col grid with rule connectors |
-| Provenance (004) | Left-stacked stat, right-stacked quote + body (5:7 split)      |
+Light runs stronger at every step. Dark text on light needs more weight
+for equal perceived contrast. Do not "simplify" these to matching values.
 
-_Pricing was planned but removed. If re-adding, use the fifth gesture slot:
-centered caption + heading with centered two-card grid._
+**[impl] Contrast warning.** `--fg-3` measures roughly **3.3:1**. That
+clears WCAG AA Large (3:1) but **fails AA for normal text** (4.5:1). Use
+it for supporting metadata only, never for anything load-bearing.
+Raising light to `.62` and dark to `.52` would put both near 4.6:1.
 
----
+`--fg-4` fails AA outright and is permitted only on non-essential text.
 
-## App chrome (authenticated surfaces)
+**[impl] Mono convention.** Mono labels sit one step stronger than the
+equivalent prose: section eyebrows, field labels, and status text use
+`--fg-2`. Small mono at wide tracking carries less ink per glyph than
+the ladder assumes.
 
-Authenticated pages live in the `(app)` route group and use a different
-chrome from the marketing site. Marketing is a magazine spread; the app
-is a workshop bench. Same stock, same ink, different gestures.
+### Lines
 
-**What stays from marketing**
+**[impl] Raised one step in both themes.** The design's weights were
+faint in practice, light especially.
 
-- Bond paper texture (persistent, fixed layer)
-- Color palette (ivory paper / charcoal ink, OKLCH tokens)
-- Type families (Space Grotesk / Outfit / Azeret Mono / Gambetta)
-- Type tokens (`text-body-sm`, `text-heading-md`, etc.)
-- Motion curves and durations
-- Hover/press interaction philosophy
+| Token | Light | Dark | Usage |
+|---|---|---|---|
+| `--border` | `rgba(20,22,19,.18)` | `rgba(247,245,239,.16)` | Standard borders |
+| `--input` | `rgba(20,22,19,.18)` | `rgba(247,245,239,.16)` | Field borders |
+| `--line-2` | `rgba(20,22,19,.07)` | `rgba(247,245,239,.07)` | Internal dividers |
+| `--edge` | `rgba(20,22,19,.24)` | `rgba(247,245,239,.28)` | Emphasis, focus, active |
 
-**What changes for app chrome**
+### Buttons
 
-- Density. App pages compress vertically. No editorial rhythm to preserve.
-- Voice. Gambetta italic disappears from chrome (nav, headers, dialogs).
-  It can still appear in empty states and stat captions where editorial
-  warmth helps. Never in functional UI labels.
-- Layout gesture. Marketing uses asymmetric editorial spreads. App pages
-  use predictable grid: rail + top bar + content area.
-- Risk colors unlock. Dashboard badges, contract detail clause highlights,
-  status indicators, progress steps. Still scoped to analysis contexts —
-  they don't appear on settings, billing, profile, or other non-analysis
-  surfaces.
+| Token | Light | Dark |
+|---|---|---|
+| `--btn-bg` (`--primary`) | `#141613` | `#f7f5ef` |
+| `--btn-fg` (`--primary-foreground`) | `#f7f5ef` | `#141613` |
 
-### Layout
+The primary button is always inverted ink, the highest-contrast element
+on any screen. That is what lets a single CTA per view read without
+color.
 
-```
-┌─────┬─────────────────────────────────────────────┐
-│     │  Top bar  (56px, sticky, no scroll-frost)   │
-│ Rail├─────────────────────────────────────────────┤
-│ 72px│                                             │
-│     │                                             │
-│ ↓   │  Content area                               │
-│     │  (max-width 1280px, left-aligned to rail)   │
-│     │                                             │
-└─────┴─────────────────────────────────────────────┘
-```
+### Risk scale
 
-**Rail (left navigation)**
+**The hardest rule in this document.**
 
-- Width: `72px` fixed, no collapse for Phase 4B (revisit if we add many items)
-- Background: `bg-sidebar` (already defined in tokens, palette-matched)
-- Right border: `border-r border-sidebar-border`
-- Sticky, full viewport height
-- Logo mark at top (the same square-with-dot mark from marketing nav, no wordmark)
-- Icon + caption stacked nav items: 24px Lucide icon, `text-caption` mono label
-  beneath. No wordmark labels — the rail is too narrow.
-- Active state: foreground icon + label + 2px left border in foreground color
-  flush against the rail's outer edge
-- Hover state: `bg-sidebar-accent` background, foreground color icon + label
-- Mobile: rail collapses to a bottom bar (same items, horizontal layout)
-  below `md` breakpoint
+Green, amber, and coral appear **only** on:
 
-**Top bar**
+1. Risk pills
+2. Clause text highlights in the analysis view
+3. Risk stat numbers on Dashboard and Contract
 
-- Height: `56px` (vs marketing's 72px — denser)
-- Background: `bg-background` solid
-- Bottom border: `border-b border-border/40`
-- Sticky, no scroll-frost behavior (the bar already sits on a tool surface,
-  there's no hero behind it earning the blur)
-- Left side: page title (`text-heading-md`, foreground)
-- Right side: account avatar with dropdown (sign out, settings)
-- No mobile hamburger needed — the bottom rail handles primary nav
+Never in navigation, buttons, links, page chrome, focus rings, progress
+indicators, or on marketing pages outside the Specimen section.
 
-**Content area**
+This is the first rule an exploratory redesign breaks. Check it
+explicitly at the end of every screen.
 
-- Left padding: `pl-6 md:pl-10` (no margin-rule clearance — the rail already
-  provides the left edge)
-- Right padding: matches left
-- Max width: `1280px` (narrower than marketing's 1400px because there's no
-  side gesture room to fill)
-- Top padding: `pt-8 md:pt-10`
-- Bottom padding: `pb-16 md:pb-20`
-- Content sections within a page: `py-8` to `py-12` for vertical rhythm,
-  not the marketing `py-32+` scale
+| Token | Light | Dark | Usage |
+|---|---|---|---|
+| `--green` | `#7ba36f` | `#7ba36f` | Pill fill, low |
+| `--amber` | `#d6a442` | `#d6a442` | Pill fill, medium |
+| `--coral` | `#e06a54` | `#e06a54` | Pill fill, high |
+| `--green-ink` | `#4f7a45` | `#8fb383` | Risk text on page background |
+| `--amber-ink` | `#8f6612` | `#d6a442` | Risk text on page background |
+| `--coral-ink` | `#b8442c` | `#e8846f` | Risk text on page background |
+| `--green-tint` | `rgba(123,163,111,.2)` | `rgba(123,163,111,.14)` | Clause highlight |
+| `--amber-tint` | `rgba(214,164,66,.24)` | `rgba(214,164,66,.16)` | Clause highlight |
+| `--coral-tint` | `rgba(224,106,84,.2)` | `rgba(224,106,84,.16)` | Clause highlight |
+| `--pill-fg` | `#141613` | `#141613` | Text on a filled pill |
 
-### Type usage in app chrome
+The structure encodes the rule:
 
-The marketing type scale is correct. Specific app applications:
+- **Base hues are theme-invariant.** The risk hue is a fact about the
+  risk, not about the theme.
+- **`-ink` variants are theme-specific**, because risk *text* must stay
+  legible against a changing background. A hue that reads on charcoal is
+  unreadable on ivory.
+- **`--pill-fg` is invariant**, because pill fills are.
 
-| Element                          | Token             |
-|----------------------------------|-------------------|
-| Page title (top bar)             | `heading-md`      |
-| Page H1 (in content)             | `heading-lg`      |
-| Section headings within a page   | `heading-md`      |
-| Stat numbers (dashboard cards)   | `display-lg` (smaller stats), `display-md` (hero stats) |
-| Stat labels                      | `caption` mono    |
-| Table column headers             | `caption` mono    |
-| Table cell text                  | `body-sm`         |
-| Status badges                    | `caption` mono    |
-| Empty state heading              | `heading-lg`      |
-| Empty state body                 | `body`            |
-| Empty state editorial accent     | `font-editorial` permitted, sparingly |
-| Rail icon labels                 | `caption` mono    |
+Use a `-tint` behind text, a base hue only for a filled pill with
+`--pill-fg` on it, and `-ink` for colored text on a normal background.
 
-### Risk color usage (app chrome)
+### Danger
 
-Risk colors are now in scope. They appear on:
+Generic destructive UI is **not** on the risk scale, so that "this
+action is destructive" never reads as "this clause is high risk."
 
-- **Dashboard contract list**: risk level pill on each row
-- **Contract detail page**: clause-level risk highlights, overall risk badge
-- **Progress tracker**: completed/in-progress steps may use risk color tokens
-  if conveying status (otherwise foreground)
-- **Stats cards**: "high-risk contracts" stat may use `risk-high` for the
-  number; "average risk" cards use neutral foreground
-
-Risk colors do NOT appear on:
-
-- Rail or top bar chrome
-- Buttons (still ink-on-paper)
-- Links (still ink-on-paper)
-- Settings, billing, profile pages
-- Empty states, loading states, error states (use `destructive` for errors)
-
-Use `bg-risk-low-soft` / `bg-risk-med-soft` / `bg-risk-high-soft` for
-fill backgrounds, with `text-risk-{level}` for the foreground text.
-
-### Interaction states (app-specific)
-
-**Rail nav item**
-
-- Default: `text-muted-foreground`, transparent background
-- Hover: `bg-sidebar-accent`, `text-sidebar-accent-foreground`
-- Active: `text-foreground`, 2px left border foreground, no background fill
-- Transition: 150ms colors, `ease-out-strong`
-
-**Table row**
-
-- Default: bottom border `border-border/40`
-- Hover: `bg-muted/40` background
-- Transition: 100ms background-color, `ease-out-strong`
-- Click target: full row clickable, navigates to detail
-
-**Risk pill**
-
-- Default: `bg-risk-{level}-soft text-risk-{level}` rounded-sm, `text-caption` mono uppercase, 8px horizontal padding, 2px vertical
-- No hover state (it's a label, not interactive)
-
-**Status badge (queued/processing/complete/failed)**
-
-- Default: `bg-muted text-muted-foreground` for non-active states
-- Active (processing): pulsing dot + label, foreground color
-- Complete: foreground color, no decoration
-- Failed: `text-destructive` (NOT risk-high — failure is system error, not contract risk)
-
-### Avatar (top bar)
-
-The avatar is a 32px square with `rounded-sm`, foreground initials on
-`bg-muted`, `text-caption` mono, foreground color. Subtle inset shadow
-(no drop shadow) gives a slight pressed-in quality on bond paper.
-
-Click opens an account dropdown:
-
-- "Signed in as {email}" label (caption mono, muted-foreground, non-clickable)
-- Settings link
-- Sign out button (foreground, hover destructive)
-
-If the user has a profile image (e.g. from Google OAuth), the image
-replaces the initials inside the same 32px square frame, no border radius
-change.
-
-### What this looks like in practice
-
-The app shell should feel like opening a well-organized dossier folder.
-You see the work, not the chrome. The rail is quiet. The top bar is a
-thin reference strip. The content fills the room without performance.
-
-Compare to marketing: the landing page makes you feel something. The
-app makes you do something. Both speak the same visual language, but
-in different registers.
-
-### Anti-patterns specific to app chrome
-
-- Sidebar that uses sidebar-accent as a default background (kills the quiet)
-- Top bar with marketing-style scroll-frost (no hero to frost over)
-- Editorial Gambetta italic in chrome labels or button text
-- Risk colors on settings or billing pages
-- Section padding from the marketing scale (`py-32+`) inside app pages
-- `min-h-screen` on app content (same rule as marketing — explicit rhythm)
-- Drop shadows on cards (use border + minor inset, like marketing)
-- Avatar that uses a colored gradient (use foreground initials on `bg-muted`,
-  or the user's profile image)
+| Token | Light | Dark |
+|---|---|---|
+| `--destructive` | `#c2402c` | `#d9503a` |
+| `--destructive-ink` | `#b03a26` | `#e2705c` |
 
 ---
 
-## Auth chrome (public transactional surfaces)
+## Risk vocabularies
 
-Auth pages — `/login` and `/signup` — sit in a third register: public-facing
-like marketing, transactional like app chrome. They use the marketing visual
-language but compress to a single centered card. The bond paper persists.
-The rail does not appear (the user has nothing to navigate yet). The top bar
-is reduced to a logo-only strip with a single ghost link to the opposite auth
-mode.
+**[impl]** Two vocabularies map onto the same three tokens. A frequent
+source of type errors.
 
-**What stays from marketing**
+| Level | Clause (`risk_level`) | Contract (`overall_risk`) | Token | In-app label |
+|---|---|---|---|---|
+| High | `red` | `high` | `risk-high` | High risk |
+| Medium | `yellow` | `medium` | `risk-med` | Medium risk |
+| Low | `green` | `low` | `risk-low` | Standard / Low |
 
-- Bond paper texture, color tokens, type families
-- Section number gesture ("No. 005 — Sign in")
-- Gambetta italic permitted on page heading (one word, max one usage per page)
-- Editorial pacing in the supporting copy beneath the form
+`ClauseRiskLevel` is `"green" | "yellow" | "red"`. Comparing a clause's
+`risk_level` against `"high"` is always a bug.
 
-**What changes for auth chrome**
+The landing Specimen labels medium risk "Worth a look" while the app
+says "Medium risk". Deliberate: marketing speaks to someone who has not
+used the product.
 
-- No left rail. No app top bar.
-- A simplified top strip with logo mark + wordmark on the left, ghost link
-  on the right ("Already have an account? Sign in" or inverse).
-- Centered card composition. The card is bond paper too — same surface as
-  the page, set apart by a hairline rule and slightly more deliberate
-  internal padding.
-- Form inputs are bond-paper styled: no boxed input field. A single hairline
-  rule beneath the label, value reads as ink on paper. Focus state thickens
-  the rule and shifts it to foreground.
-- Primary CTA: filled ink button (same as marketing primary).
-- Google OAuth: ghost-bordered button with the Google G mark on the left.
-  Sits below the email/password block, separated by a thin rule with "or"
-  inset.
-- No risk colors anywhere on auth pages.
+---
 
-### Layout
+## Elevation, shadow, gradient
 
-```
-┌─────────────────────────────────────────────────┐
-│  [Logo] ClauseGuard          Already have? →    │  56px strip
-├─────────────────────────────────────────────────┤
-│                                                 │
-│                                                 │
-│              ┌──────────────────┐               │
-│              │ No. 005 — Sign in│               │
-│              │                  │               │
-│              │ Read the         │               │
-│              │ *fine print.*    │               │  centered card
-│              │                  │               │  max-w-[420px]
-│              │ [Email]          │               │
-│              │ [Password]       │               │
-│              │                  │               │
-│              │ [Sign in]        │               │
-│              │ ────── or ─────  │               │
-│              │ [G Continue with]│               │
-│              └──────────────────┘               │
-│                                                 │
-└─────────────────────────────────────────────────┘
-```
+**Amendment to v1.x.** v1.4 prohibited drop shadows outright. v2.0
+permits shadows and gradients, recorded as a deliberate reversal.
 
-**Top strip**
+### Shadow
 
-- Height: `56px` (matches app chrome top bar)
-- Background: `bg-background` solid
-- Bottom border: `border-b border-border/40`
-- Left: logo mark (square+dot) + "ClauseGuard" wordmark, links to `/`
-- Right: ghost text link to opposite auth mode ("Don't have an account?
-  Sign up" or inverse), `text-caption` mono, hover underlines
+**[impl] Three depths, not two.** The specimen card is the deepest
+element on the site and the design specifies `0 30px 70px`, which
+neither original depth covered.
 
-**Card**
+| Utility | Raw token | Light | Dark |
+|---|---|---|---|
+| `shadow-float-sm` | `--elevation-sm` | `0 8px 20px rgba(20,22,19,.07)` | `0 10px 24px rgba(0,0,0,.3)` |
+| `shadow-float` | `--elevation` | `0 16px 36px rgba(20,22,19,.1)` | `0 18px 44px rgba(0,0,0,.45)` |
+| `shadow-float-lg` | `--elevation-lg` | `0 30px 70px rgba(20,22,19,.12)` | `0 30px 70px rgba(0,0,0,.45)` |
 
-- Max width: `420px`
-- Centered horizontally and vertically in the remaining viewport
-- Padding: `p-10 md:p-12`
-- Background: same `bg-background` as page (bond paper reads through)
-- Border: `1px solid border-border/60`, no shadow, no rounding above `2px`
-- Subtle inner top rule: 1px hairline at `border` color, sets off the
-  section number from the form
+**[impl] Naming.** Raw values live on `--elevation*`; `@theme inline`
+maps them to `--shadow-float*`. `--shadow`/`--shadow-sm` are not used:
+they collide with Tailwind v4's shadow namespace and would be
+self-referential. The `float` in the name is the rule restated at the
+call site: `shadow-float` on a static card should read as wrong when you
+type it.
 
-**Form inputs (bond-paper style)**
+Light shadows are warm, never pure black. Black on ivory reads as dirt.
 
-- No `<input>` border-box treatment
-- Label: `text-caption` mono uppercase, `text-muted-foreground`, sits above
-  the input with `mb-2`
-- Input: bare `<input>` with `border-b border-border/60` and `py-2.5`
-  vertical padding, no horizontal padding (aligns with rule edges),
-  `bg-transparent`, `text-body` foreground
-- Focus: rule thickens to 2px, shifts to `border-foreground`. Transition
-  150ms `ease-out-strong`. No box-shadow ring.
-- Error: rule shifts to `border-destructive`, helper text below in
-  `text-destructive`, `text-caption`
-- Filled state: no visual change from default (the rule is enough)
+Shadows are for things that genuinely float: dropdowns, popovers,
+dialogs, toasts, drag states.
 
-**OAuth button (Google)**
+**Static cards do not get shadows** in the application register.
+**[impl]** In the marketing register the specimen card and the
+engineering cards carry elevation as a deliberate part of the
+composition. That exception does not travel into the app.
 
-- Variant: ghost (border-only)
-- Border: `1px solid border-foreground/30`
-- Hover: border thickens to `border-foreground/60`, no fill
-- Padding: `py-3 px-4`, full width
-- Layout: Google G mark (16px) left, label centered visually
-- Label: "Continue with Google", `text-body-sm`
-- No risk colors. The official Google G mark retains its colors only inside
-  the icon mark itself, never on chrome
+### Gradient
 
-**"or" divider**
+**[impl] Eight utilities, not two.**
 
-- Thin rule on either side of the word "or"
-- "or" in `text-caption` mono lowercase, `text-muted-foreground`
-- Margin: `my-6` between primary CTA block and OAuth block
+| Utility | Purpose |
+|---|---|
+| `.bg-wash` | Atmospheric radial, anchored top-left (12% 0%) |
+| `.bg-wash-center` | Same, top-centre (50% 0%). Auth screens. |
+| `.bg-wash-right` | Same, top-right (80% 0%). Engineering section. |
+| `.bg-wash-hero` | Three-stop radial, deeper. Landing hero only. |
+| `.bg-lift` | Card descending to ground. Raised panels. |
+| `.bg-lift-page` | Ground rising to card. Full-section backgrounds. |
+| `.bg-band` | One surface step. Pairs with `.surface-invert`. |
+| `.surface-invert` | Locally flips core tokens: a light band on the dark page, dark on the light one. Children use ordinary utilities. |
 
-### Type usage on auth pages
+All are built from tokens and fall to `transparent` over a solid token.
+**Never hardcode gradient stops**: a hex-stop gradient will not survive
+a theme switch. Vertical or radial only, single hue family. The palette
+has one; a gradient introducing a second is off system.
 
-| Element                              | Token                                      |
-|--------------------------------------|--------------------------------------------|
-| Section number ("No. 005 — Sign in") | `caption` mono                             |
-| Page heading                         | `display-lg`, with one Gambetta italic word permitted |
-| Supporting copy beneath heading      | `body-sm`, muted-foreground                |
-| Form label                           | `caption` mono uppercase                   |
-| Form input value                     | `body`                                     |
-| Helper text / error                  | `caption` mono                             |
-| Primary CTA label                    | `body-sm` font-display medium              |
-| OAuth button label                   | `body-sm`                                  |
-| Footer link beneath card             | `caption` mono                             |
+---
 
-### Anti-patterns specific to auth chrome
+## Radius
 
-- Boxed input fields (use the bond-paper rule treatment)
-- Card with rounded corners > 2px (we are paper, not iOS)
-- Drop shadow on the card (use border + persistent texture)
-- Risk colors on auth pages (errors are `destructive`, success is
-  foreground transition to next page)
-- "Welcome back!" or other warmth tropes (the editorial pull-quote
-  earns the warmth, not the chrome copy)
-- Animated success states (the redirect is the success state)
-- Showing/hiding password via inline eye icon (use a separate small
-  text toggle below the input if needed; the eye icon is overused)
+**2px. Everywhere.** Buttons, cards, inputs, pills, dialogs, dropzones.
+`rounded-full` for avatars only.
+
+All five Tailwind radius rungs resolve to 2px, so a `rounded-lg` inside
+an untouched shadcn primitive still obeys the rule.
+
+There is no radius scale, and that is the point. Documents have square
+corners. The avatar exception exists because a square avatar reads as a
+broken image.
+
+---
+
+## Spacing and layout
+
+8px grid; all values are multiples of 4 or 8. Where the design uses an
+odd value, round to the grid unless the odd value is doing something a
+rounded one cannot.
+
+### Named spacing
+
+| Token | Value | Usage |
+|---|---|---|
+| `space-tight` | 16px | Label to heading, heading to body |
+| `space-normal` | 32px | Body to content block, card internals |
+| `space-loose` | 64px | Major blocks within a section |
+
+### Section rhythm (marketing)
+
+| Breakpoint | Vertical | Horizontal |
+|---|---|---|
+| base (390) | 52px | 20px |
+| md (768) | 72px | 40px |
+| lg (1024) | 88px | 56px |
+| xl (1280+) | 104px | 72px |
+
+The md and lg rows are interpolated; only 390 and 1440 were designed.
+
+No `min-h-screen` on any section. Reversed in v1.1 for producing
+irregular gaps on wide monitors; the reversal stands.
+
+### Containers
+
+| Context | Max width |
+|---|---|
+| Page wrapper | 1400px |
+| Marketing section inner | 1080px |
+| Prose measure | 640px |
+| Auth card | 452px |
+| App content | 1280px, 40px gutters |
+
+Prose never exceeds 640px regardless of viewport. Clause explanations
+are read in full and long measures destroy that.
+
+### App gutters
+
+40px desktop, 20px tablet, 16px mobile. The rail is fixed width and
+outside the gutter.
+
+---
+
+## Responsive strategy
+
+Two reference viewports were designed: **390** and **1440**. Everything
+between is interpolation, and these rules exist so the interpolation is
+consistent rather than improvised per screen.
+
+Breakpoints are Tailwind defaults; treat `md` as the layout hinge.
+
+1. **Navigation.** Below `md`, the app rail becomes a bottom bar, never
+   a squeezed rail. The marketing nav drops its links entirely, keeping
+   the logo and Sign in; all three links are same-page anchors reachable
+   by scrolling.
+2. **Tables become cards or drop columns.** Never horizontally scroll a
+   table on mobile.
+3. **Two columns become one** at `md`, in reading order: primary
+   content first.
+4. **Type steps down one rung**, not proportionally. Use `clamp()`
+   between the two reference values.
+5. **Gutters** 72 to 40 to 20 (marketing), 40 to 20 to 16 (app).
+6. **Touch targets** 44px minimum below `md`.
+7. **Mono labels stay put.** They do not shrink below 10px. If a label
+   does not fit, the layout is wrong, not the label.
+
+All eight screens have measured mobile designs. There are no gaps to
+improvise.
 
 ---
 
 ## Motion
 
-**Easing curves** (exposed as CSS variables)
+Carried forward from v1.4 unchanged.
 
 ```
 --ease-out-strong:    cubic-bezier(0.23, 1, 0.32, 1)
@@ -503,218 +495,365 @@ mode.
 --ease-drawer:        cubic-bezier(0.32, 0.72, 0, 1)
 ```
 
-**Duration table**
+| Interaction | Duration |
+|---|---|
+| Button press | 100 to 160ms |
+| Hover | 150 to 200ms |
+| Dropdown, popover | 150 to 250ms |
+| Modal, drawer | 200 to 500ms |
+| Focus ring | 150ms |
 
-| Interaction        | Duration |
-|--------------------|----------|
-| Button press       | 100-160ms|
-| Hover state        | 150-200ms|
-| Dropdown, popover  | 150-250ms|
-| Modal, drawer      | 200-500ms|
-| Focus ring         | 150ms    |
-
-**Rules**
-
-- Use `ease-out-strong` for hover/press and enter transitions
-- Use `ease-in-out-strong` for on-screen movement/morphing
-- Never use `ease-in` on UI — feels sluggish
-- No animations on mount, scroll-reveal, or page load
+- `ease-out-strong` for hover, press, and enter transitions
+- `ease-in-out-strong` for on-screen movement and morphing
+- Never `ease-in` on UI; it feels sluggish
+- No mount animations, no scroll-reveal, no page-load choreography
 - `prefers-reduced-motion` respected at the global CSS layer
+
+The no-scroll-reveal rule holds despite the marketing register gaining
+atmosphere. Gradients are static. Progressive reveal is the single most
+common way a considered design starts feeling like a template.
+
+**The one exception** is the pipeline progress tracker, where the active
+marker pulses because that pulse is what communicates work is happening.
+Opacity only, never transform.
 
 ---
 
 ## Interaction states
 
-**Primary CTA (filled ink)**
+Every interactive element defines all five: default, hover, active,
+focus, disabled. A component missing one is incomplete.
 
-- Default: `bg-foreground text-background`
-- Hover: `scale-[1.01]` + `bg-foreground/90` + arrow nudge 2px
-- Active: `scale-[0.98]`
-- Transition: 200ms `ease-out-strong`
+### Primary button (inverted ink)
 
-**Ghost CTA (text + underline)**
+| State | Treatment |
+|---|---|
+| Default | `--btn-bg` / `--btn-fg` |
+| Hover | 90% opacity |
+| Active | 88% opacity, no transform |
+| Focus | 2px `--edge` ring, 2px offset |
+| Disabled | 40% opacity, `cursor: not-allowed` |
 
-- Default: underlined in foreground/30
-- Hover: underline strengthens to foreground/80 + arrow nudge 4px
-- Active: color shifts to foreground/80
-- Transition: 200ms `ease-out-strong`
+### Ghost button
 
-**Desktop nav link**
+| State | Treatment |
+|---|---|
+| Default | Transparent, 1px `--edge`, `--fg-2` |
+| Hover | `--hi` fill, border to `--foreground/50`, ink to `--foreground` |
+| Active | `--field` fill |
+| Focus | 2px `--edge` ring, 2px offset |
+| Disabled | 40% opacity |
 
-- Default: `text-muted-foreground`, no underline
-- Hover: `text-foreground` + 1px underline draws left-to-right
-- Transition: 200ms for color, 200ms for scale-x on underline
+### Input
 
-**Nav Sign-in button**
+Underline, not boxed: transparent background with a 1px `--border`
+bottom edge.
 
-- Default: bordered, foreground text
-- Hover: fills with foreground, text inverts to background
-- Active: `scale-[0.98]`
+| State | Treatment |
+|---|---|
+| Default | `--border` underline |
+| Focus | `--foreground` underline, no ring, no width change |
+| Error | `--destructive` underline, message in `--destructive-ink` |
+| Disabled | 50% opacity |
 
-**Nav scroll state**
+Focus must not change the border width: growing it and compensating
+with padding is a 1px layout shift on every field.
 
-- At rest: solid `bg-background`, border `border-border/40`
-- On scroll (>4px): `bg-background/70 backdrop-blur-md`, border `border-foreground/30`
-- Transition: 200ms on `background-color, backdrop-filter, border-color`
+### Row and card (interactive)
 
-**Step card (process)**
+| State | Treatment |
+|---|---|
+| Default | `--card`, 1px `--border` |
+| Hover | `--hi` overlay, border to `--edge` |
+| Active | `--field` |
+| Focus | 2px `--edge` ring, inset |
 
-- Default: horizontal rule at `border` color, 1px tall
-- Hover: rule thickens to 2px, shifts to foreground; step label intensifies
-- No scale, no translate — they're reference, not buttons
+**No transform on hover.** No lift, no scale, no translate. Elements
+change color and border, never position. This is the most consistent
+signal that the interface is a document surface and not a card dashboard.
 
-**Annotation card (specimen)**
+### Focus
 
-- Default: left border at `border` color
-- Hover: left border intensifies to `border-foreground/60`
-- Transition: 200ms colors
-
----
-
-## Bond paper texture
-
-Implemented as a fixed-positioned component (`components/bond-paper.tsx`)
-that sits at the `<body>` level via `RootLayout`. It covers the full viewport
-and does not scroll with content — the texture is a persistent backdrop.
-
-- Two SVG filter layers: fractal noise (fiber grain) + horizontal turbulence (weave)
-- Dynamic color matrix: reads `document.documentElement.classList.contains("dark")`
-  via `MutationObserver` to swap fiber color between light and dark mode
-- Light mode: `mix-blend-multiply` at 55%/38% opacity
-- Dark mode: `mix-blend-screen` at 32%/24% opacity
-- Seeded `<feTurbulence>` for deterministic pattern (no shimmer on repaint)
-
-The bond paper reads through the nav and footer naturally — both use solid
-`bg-background` so the texture behind them is visible via the fixed layer.
+Always a 2px `--edge` ring at 2px offset. Never a color, never a glow,
+never removed. Must be visible on every interactive element including
+custom controls.
 
 ---
 
-## Responsive strategy
+## Landing page composition
 
-Five breakpoints, each verified:
+No pricing section.
 
-| Breakpoint       | Width     | Behavior                                    |
-|------------------|-----------|---------------------------------------------|
-| Mobile (sm)      | 375px     | Single-column everything, hamburger nav     |
-| Tablet (md)      | 768px     | Still single-col mostly, Process 2×2        |
-| Laptop (lg)      | 1024px    | Specimen + Provenance go two-column         |
-| Desktop (xl)     | 1440px    | Full layout (reference width)               |
-| Wide (2xl)       | 1920px+   | Content capped at 1400px, more whitespace   |
+| Order | Section | Anchor | Notes |
+|---|---|---|---|
+| 1 | Nav | | Product, How it works, Engineering, Sign in |
+| 2 | Hero | `#hero` | |
+| 3 | Specimen | `#product` | Only place risk color appears in marketing |
+| 4 | How it works | `#how` | Carries the trial and BYOK line |
+| 5 | Trust | | Inverted band |
+| 6 | Engineering | `#engineering` | |
+| 7 | Footer | | |
 
-**Fluid type via clamp**
+### Copy constraints
 
-All type-scale tokens use `clamp(mobile, base + vw, desktop)`. Ceilings
-are tuned so that at 1440px (our reference) the headline "Read the fine
-print" fits on one line inside the `max-w-3xl` container. Going higher
-breaks the intended line breaks.
+**Never state a metric that has not been measured.** The "30 to 50% of
+clauses recognized from cache" figure was a design target and must not
+reappear. The truthful claim is the mechanism: a semantic cache and
+forty market-standard clause templates are checked before any model
+call.
+
+The same rule killed "the 99% of people who don't have a lawyer."
+
+**Claims about deployed infrastructure must match what is deployed.**
+The Engineering section describes real components. If a component is
+removed, the copy changes in the same commit.
+
+The trial line is "Two free analyses · No card required" and must match
+what the server enforces.
+
+**Only link to routes that exist.** v1 shipped five footer links to
+routes that 404'd.
+
+---
+
+## App chrome
+
+### Layout
+
+Fixed left rail (212px expanded, 72px collapsed), 64px top bar, fluid
+content at 40px gutters. Collapsed state persists via cookie so the
+server-rendered rail paints at the correct width.
+
+Rail uses `--rail`. Items are `label-lg` mono, uppercase, `--fg-3`
+inactive and `--foreground` active.
+
+**[impl] Active state** is a 2px `--foreground` left border plus a
+`--mark` wash. The design specified `--hi`, which at 4.5% was invisible
+in light mode.
+
+**[impl] Rail item padding is 18px**, not the design's 20px: the 2px
+active border consumes 2px, and matching 20px would misalign active
+against inactive.
+
+Top bar shows the page title on desktop and the logo on mobile, where
+the rail is a bottom bar and the wordmark has nowhere else to live.
+
+### Type in app chrome
+
+- Page titles: `display-2`, stepping to 30px below `md`
+- Card titles: `title-md`
+- Table headers: `label` mono, uppercase
+- Body: `prose`
+- Metadata, IDs, timestamps: `data` mono
+
+### Anti-patterns specific to app chrome
+
+- Risk color in the rail, top bar, or buttons
+- Shadows on static cards
+- Serif accent (rare to never)
+- Icon-only controls without an accessible label
+- More than one primary button visible at once
+
+---
+
+## Auth chrome
+
+452px card on `.bg-wash-center`, centered, single column. Logo mark,
+heading in `display-3`, form, alternate action below the card.
+
+The most conversion-sensitive surface in the product and the least
+appropriate place for invention. Keep it plain.
+
+- One primary action per screen
+- Errors inline under the field, `--destructive-ink`, never a toast
+- Google OAuth is a ghost button carrying **Google's official multicolor
+  mark**, as their identity guidelines require. The prohibition is on
+  Google's brand blue as a fill, not on the mark itself.
+- No risk color, no serif accent
+- The logo mark links home; it is the only exit from these screens
 
 ---
 
 ## Component directory
 
+Every folder under `components/` is either a **route name** or a
+**kind**. If you cannot name the route or the kind, it does not get a
+folder.
+
 ```
 components/
-  bond-paper.tsx              # Fixed fiber+weave texture layer (client component)
-  margin-rule.tsx             # Vertical rule at left edge
-  site/
-    nav.tsx                   # Sticky top navigation with scroll-frost
-    footer.tsx                # Colophon with top dossier rule
-  shell/
-    rail.tsx                  # Left navigation rail (72px) + mobile bottom bar
-    top-bar.tsx               # Sticky top bar with page title + account dropdown
-  auth/
-    auth-strip.tsx            # Simplified top strip (logo + ghost link)
-    auth-card.tsx             # Centered card shell for /login and /signup
-    auth-input.tsx            # Bond-paper styled form input
-    google-button.tsx         # Google OAuth ghost button
-  sections/
-    hero.tsx                  # No. 001
-    specimen.tsx              # No. 002
-    process.tsx               # No. 003
-    provenance.tsx            # No. 004
-  ui/
-    section-header.tsx        # "No. 00X — label" caption
-    cta-button.tsx            # Primary and ghost CTA variants
-    risk-pill.tsx             # Risk level label (analysis contexts only)
-    status-badge.tsx          # Contract processing status indicator
+├── ui/          primitives, cta-button, logo, risk-pill, status-badge
+├── shell/       rail, rail-icons, rail-context, top-bar, account-menu,
+│                keyboard-shortcuts
+├── site/        marketing nav, footer
+├── sections/    hero, specimen, how-it-works, trust, engineering
+├── system/      error-state, error-layout, back-button, theme-provider
+├── auth/        auth-card, auth-input, google-button, login/signup forms
+├── dashboard/   dossier
+├── upload/      upload-dropzone, trial-meter, progress-tracker
+├── contract/    contract-detail-view, clause-card, clause-list
+├── search/      search-view
+└── settings/    settings-view, api-keys-section
 ```
+
+Tests are colocated in `__tests__/` beside the components they cover.
+
+### Components with logic that must not regress
+
+`use-contract-stream.ts`, `api-keys-section.tsx`, `upload-dropzone.tsx`,
+`settings-view.tsx`, the dossier delete flow, and `api-client.ts`. These
+may be restyled and restructured, but their behavior is covered by tests
+and backend contracts. Changes to what they *do* are deliberate
+decisions, never side effects of a layout change.
+
+---
+
+## Known capability gaps
+
+**[impl] Clause highlights are not implemented.** The design tints the
+specific phrase that triggered a risk score, in both the analysis view
+and search results. The API returns `original_text` as a plain string
+with no annotation offsets, so there is nothing to key a highlight from.
+Implementing it requires the scoring step to return character ranges.
+Until then clause text renders plain and the risk pill carries the
+signal.
+
+**[impl] Progress is stage-based, not percentage-based.** The design
+shows `62%`. No progress figure exists in the API, so the dashboard
+fills its bar by pipeline stage and labels it with the stage name. Do
+not reintroduce a percentage without a real one behind it.
+
+**[impl] "Load more" is not implemented.** The dashboard fetches 50
+contracts in one request. The counter renders; the button does not,
+because it would imply pagination that does not exist.
 
 ---
 
 ## Anti-patterns
 
-- Inter or system-ui fonts (we have distinctive locals)
-- Purple gradients, colored blur blobs, neon accents
-- Risk colors outside analysis contexts
-- `transition-all` (always specify properties)
-- `ease-in` on UI elements
-- Scroll-reveal animations, page-load stagger effects
-- `min-h-screen` on any content section (violates rhythm)
-- Inline `text-[clamp(...)]` (use type tokens)
-- Italic on body copy
-- Decorative shadows (only functional)
-- Drop-shadow on ivory paper (use subtle border + minimal shadow)
-- Gradient text
-- Emoji as icons (use Lucide)
-- Smooth-scroll libraries like Lenis (use native `scroll-behavior: smooth`)
+### Retired in v2.0
+
+- **Bond paper texture.** Removed for aesthetics and performance; two
+  full-viewport `feTurbulence` layers stalled the renderer.
+- **Catalogue numbers** (`No. 001`). Mono labels carry the editorial
+  voice now.
+- **Colophon sign-offs** and `Vol. 1 / Issue 4` footer flourishes.
+- **Serif in every H1.** Once per page, as an accent inside a line.
+- **Space Grotesk** and **Gambetta**.
+
+### Standing prohibitions
+
+- Risk color outside pills, clause highlights, and risk stat numbers
+- Radius above 2px (avatars excepted)
+- Transform on hover
+- Shadows on static cards *in the application register*
+- **Eye icons** on password fields. **[impl]** A mono Show/Hide text
+  toggle is permitted and preferred: more legible, more accessible.
+- Inter, Roboto, or system font stacks as a primary face
+- Purple, violet, or blue-to-pink gradients
+- Hardcoded hex outside `globals.css`
+- Hardcoded gradient stops that will not theme
+- `--fg-3` or `--fg-4` on text a user must read
+- Scroll-triggered reveal animations
+- More than one primary button per view
+- Fabricated metrics, or claims about infrastructure that is not deployed
+- Links to routes that do not exist
+
+### Numbering
+
+**[impl]** The retirement covers *sequence indices* (`No. 001`,
+`No. 002`). Numbers that carry meaning are fine: the error pages'
+`No. 404` and `No. 500` are HTTP status codes, and the clause list's
+`§ 7` is a document reference.
 
 ---
 
 ## When extending
 
-For new sections or pages:
-
-1. Start from the 4 section gestures — pick one that doesn't duplicate an
-   existing section in scrolling order
-2. Use type tokens, never `text-[clamp(...)]` inline
-3. Use named spacing tokens (`space-tight/normal/loose`) where possible
-4. Use the unified section padding: `py-32 md:py-40 lg:py-48 xl:py-56`
-5. Check hover states against the interaction table
-6. Verify at all 5 breakpoints before committing
+1. **Check whether a token exists.** Most new needs are an existing
+   token used in a new place.
+2. **If a new token is genuinely needed**, add it to both themes in
+   `globals.css` and document it here in the same commit.
+3. **Never alias.** If it maps to a shadcn name, use the shadcn name.
+4. **Risk color is closed.** A fourth level, or use in a new location,
+   is a design system change requiring an explicit decision here first.
+5. **New component goes in a route folder or a kind folder.** If neither
+   fits, it is probably two components.
+6. **Both themes, every time.** A component that only works in dark is
+   unfinished.
+7. **All five interaction states**, or the component is unfinished.
+8. **Verify claims before writing copy.** If the UI asserts something
+   about the system, confirm the system does it.
 
 ---
 
 ## Changelog
 
-**v1.4 (July 2026)**
-- No token or pattern changes. Marks the design system as shipped to production
-  at clauseguard.dev: all three chrome registers (marketing, app, auth) are live
-  and verified end to end on the deployed site across the five breakpoints.
-- Confirmed risk-color scoping holds in production analysis views (dashboard
-  pills, clause highlights) with no leakage into structural or settings UI.
+### v2.0 (July 2026, Phase 10)
 
-**v1.3 (April 2026)**
-- Added "Auth chrome (public transactional surfaces)" section
-- Defined auth page layout: simplified top strip + centered card
-- Specified bond-paper input treatment (hairline rule, no box)
-- Specified Google OAuth ghost button pattern
-- Reconciled component directory: `app/` → `shell/` (matches Phase 4B reality)
-- Added `auth/` directory to component map
-- Updated avatar spec to support profile images (Google OAuth) + dropdown
-- Listed auth-specific anti-patterns
+Full visual revamp, written from measured values in the Phase 10 design
+export and amended during implementation.
 
-**v1.2 (April 2026)**
-- Added "App chrome (authenticated surfaces)" section
-- Defined rail (72px) + top bar (56px) + content area structure
-- Unlocked risk colors for analysis contexts in app surfaces
-- Documented type usage table for app-specific elements
-- Added app chrome interaction states (rail nav, table row, risk pill, status badge)
-- Added avatar placeholder spec (foreground initials on bg-muted)
-- Updated component directory to include `app/` and new `ui/` primitives
-- Listed app-specific anti-patterns
+**Amendments to prior rules**
 
-**v1.1 (April 2026)**
-- Removed Pricing section (design + code)
-- Walked back `min-h-screen` on Hero and Provenance → unified explicit padding
-- Standardized all content sections on `py-32 md:py-40 lg:py-48 xl:py-56`
-- Locked nav scroll state: solid at rest, frosted-glass on scroll
-- Matched nav and footer backgrounds for visual consistency
-- Updated Specimen composition gesture from centered to right-aligned caption
-- Added bond paper implementation notes
+- Shadows permitted (v1.4 prohibited them outright), at three depths,
+  restricted to genuinely floating elements plus two named marketing
+  exceptions.
+- Gradients permitted, restricted to eight token-based utilities.
+- Display face changed from Space Grotesk to Instrument Sans.
+- Accent serif changed from Gambetta to Instrument Serif Italic.
 
-**v1.0 (April 2026)**
-- Initial design system
-- Dark editorial bond paper philosophy
-- Space Grotesk + Outfit + Azeret Mono + Gambetta type stack
-- Cool monochrome palette (ivory paper / charcoal ink)
-- Risk palette scoped to analysis contexts only
+**Added**
+
+- Two-register model, loose by intent
+- Full two-theme token table with the three-layer architecture
+- Risk scale restructured: theme-invariant hues, theme-specific ink, tints
+- Separate `--danger` scale for destructive UI
+- Risk vocabularies (clause vs contract)
+- Responsive strategy from measured 390 and 1440 designs
+- Known capability gaps
+- Component directory reflecting the Phase 10 reorganization
+
+**Removed**
+
+- Bond paper texture; editorial apparatus (catalogue numbers, colophons,
+  volume markers); Space Grotesk; Gambetta
+
+**Implementation amendments**
+
+- Elevation: two depths to three, utilities named `shadow-float*`
+- Static-card shadow prohibition scoped to the application register
+- `.bg-lift` corrected: descends card to ground
+- Gradient utilities expanded from two to eight
+- Surface ramp warmed one step ("Manila") in both themes
+- Border weights raised one step in both themes
+- Rail active fill changed from `--hi` to `--mark`; padding 20px to 18px
+- Mono labels sit at `--fg-2`
+- Marketing nav uses `ui`, not `label-lg`
+- Password anti-pattern clarified: eye icons, not reveal toggles
+- Numbering anti-pattern clarified: sequence indices, not meaningful numbers
+- Instrument Sans has no weight 300; Instrument Serif Italic is static 400
+
+**Unchanged from v1.4**
+
+- Motion: easing curves, durations, no-scroll-reveal
+- 2px radius, 8px spacing grid, no `min-h-screen` on sections
+- Risk color scoping (restated more strictly)
+
+### v1.4 and earlier
+
+Bond paper editorial system, shipped Phase 4 and refined through v1.4.
+Dark editorial with warm ivory and charcoal, paper texture, Space
+Grotesk display, Gambetta serif accent, shadows prohibited.
+
+---
+
+## Open items
+
+- **`--fg-3` fails WCAG AA** at roughly 3.3:1. Raising light to `.62`
+  and dark to `.52` fixes it but touches every screen.
+- **Breakpoint interpolation at 768 and 1024 is unverified.** Only 390
+  and 1440 were designed.
+- **Dark rail separation** is effectively zero in luminance terms.
+- **Display tracking** was derived, not measured, against Instrument
+  Sans. Worth a pass on the hero.

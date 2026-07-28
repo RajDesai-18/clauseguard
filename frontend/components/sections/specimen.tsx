@@ -1,144 +1,180 @@
-import { SectionHeader } from "@/components/ui/section-header";
+/**
+ * Landing "Specimen" section: a static mock of one analyzed clause.
+ *
+ * This is the ONLY place risk colour appears in the marketing register,
+ * and it appears in its two sanctioned forms: filled pills and clause
+ * highlights. Do not let these hues leak into surrounding chrome.
+ *
+ * Mobile drops clause 7.2, its margin note, and the redline affordance,
+ * per the design. They are hidden rather than conditionally rendered so
+ * the copy has a single source of truth.
+ */
+
+type Risk = "high" | "med" | "low";
+
+const riskPill: Record<Risk, string> = {
+  high: "bg-risk-high text-risk-high-foreground",
+  med: "bg-risk-med text-risk-med-foreground",
+  low: "bg-risk-low text-risk-low-foreground",
+};
+
+const riskOutline: Record<Risk, string> = {
+  high: "border-risk-high-ink text-risk-high-ink",
+  med: "border-risk-med-ink text-risk-med-ink",
+  low: "border-risk-low-ink text-risk-low-ink",
+};
+
+function RiskPill({ risk, children }: { risk: Risk; children: React.ReactNode }) {
+  return (
+    <span
+      className={`${riskPill[risk]} px-2 py-[5px] font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function NoteMarker({ risk, n }: { risk: Risk; n: number }) {
+  return (
+    <span
+      aria-hidden
+      className={`${riskOutline[risk]} flex size-4.5 flex-none items-center justify-center border font-mono text-[0.625rem] leading-none font-medium`}
+    >
+      {n}
+    </span>
+  );
+}
 
 export function Specimen() {
   return (
-    <section
-      id="product"
-      className="relative scroll-mt-20 px-6 py-32 pl-14 md:px-10 md:py-40 md:pl-24 lg:py-48 xl:py-56 xl:pl-28"
-    >
-      <div className="mx-auto max-w-[1200px]">
-        <div className="mb-loose flex flex-col items-end text-right">
-          <SectionHeader number="002" label="A specimen" className="mb-tight" />
-
-          <h2 className="mb-tight font-display text-display-lg max-w-2xl font-medium text-balance">
-            <span className="font-editorial">What</span> an analyzed clause looks like.
-          </h2>
-          <p className="text-body text-muted-foreground max-w-xl text-pretty">
-            The original text on the left. Margin notes on the right, in the voice of someone who
-            read it carefully so you don&apos;t have to.
+    <section id="product" className="bg-lift-page border-border border-b">
+      <div className="mx-auto w-full max-w-350 px-5 pt-13 pb-14 md:px-10 md:pt-20 md:pb-22 lg:px-14 xl:px-18 xl:pt-26 xl:pb-28">
+        <header className="mb-6.5 flex flex-col gap-4 md:mb-10.5 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div>
+            <p className="text-fg-2 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.2em] uppercase">
+              Specimen
+            </p>
+            <h2 className="font-display text-display-1 mt-3.5 font-medium md:mt-4">
+              What you get back
+            </h2>
+          </div>
+          <p className="text-fg-3 max-w-85 text-[0.9375rem] leading-[1.6] font-light">
+            Every clause, side by side with a note in language you already speak.
           </p>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
-          <ClauseCard />
-          <Annotations />
+        <div className="bg-card border-border shadow-float-lg overflow-hidden rounded-xs border">
+          {/* Chrome bar */}
+          <div className="border-border bg-background flex items-center justify-between gap-4 border-b px-4 py-3 md:px-5.5 md:py-3.5">
+            <div className="flex items-center gap-2.5 md:gap-3.5">
+              <span
+                aria-hidden
+                className="border-fg-3 size-2 flex-none border-[1.5px] md:size-2.25"
+              />
+              <span className="text-fg-2 font-mono text-[0.625rem] leading-none tracking-[0.12em] uppercase md:text-[0.6875rem] md:tracking-[0.14em]">
+                MUTUAL_NDA_ACME.PDF
+                <span className="md:hidden"> · Clause 7</span>
+              </span>
+            </div>
+            <div className="text-fg-3 hidden items-center gap-6 font-mono text-[0.6875rem] leading-none tracking-[0.14em] uppercase md:flex">
+              <span>Clause 7 · Indemnification</span>
+              <span>24 clauses analyzed</span>
+            </div>
+          </div>
+
+          {/* Body */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1px_minmax(0,480px)]">
+            {/* Original text */}
+            <div className="px-4.5 pt-5.5 pb-6 md:px-11 md:pt-10 md:pb-11.5">
+              <p className="text-fg-3 mb-3.5 font-mono text-[0.5625rem] leading-none tracking-[0.2em] uppercase md:mb-5.5 md:text-[0.625rem]">
+                Original text
+              </p>
+
+              <p className="text-foreground/86 text-[0.875rem] leading-[1.8] font-light md:mb-4.5 md:text-[1rem] md:leading-[1.85]">
+                7.1&nbsp;&nbsp;The Receiving Party shall indemnify, defend and hold harmless the
+                Disclosing Party, its affiliates, officers and agents from and against{" "}
+                <mark className="bg-risk-high-soft text-foreground/86 px-0.5 py-px shadow-[inset_0_-1px_0_var(--risk-high)]">
+                  any and all claims, losses, damages and expenses
+                </mark>
+                <sup className="text-risk-high-ink ml-1 font-mono text-[0.5625rem] font-medium md:text-[0.625rem]">
+                  1
+                </sup>{" "}
+                arising out of or related to the Receiving Party&apos;s use or disclosure of
+                Confidential Information.
+              </p>
+
+              <p className="text-foreground/86 hidden text-[1rem] leading-[1.85] font-light md:block">
+                7.2&nbsp;&nbsp;The obligations in this Section shall{" "}
+                <mark className="bg-risk-med-soft text-foreground/86 px-0.5 py-px shadow-[inset_0_-1px_0_var(--risk-med)]">
+                  survive termination of this Agreement in perpetuity
+                </mark>
+                <sup className="text-risk-med-ink ml-1 font-mono text-[0.625rem] font-medium">
+                  2
+                </sup>{" "}
+                and shall be binding upon successors and permitted assigns.
+              </p>
+            </div>
+
+            {/* Divider */}
+            <div aria-hidden className="bg-border hidden md:block" />
+
+            {/* Margin notes */}
+            <div className="border-border bg-card-raised flex flex-col gap-5 border-t px-4.5 pt-5.5 pb-6.5 md:gap-6.5 md:border-t-0 md:px-10 md:pt-10 md:pb-11.5">
+              <p className="text-fg-3 hidden font-mono text-[0.625rem] leading-none tracking-[0.2em] uppercase md:block">
+                Margin notes
+              </p>
+
+              <div className="flex gap-2 md:gap-3.5">
+                <NoteMarker risk="high" n={1} />
+                <div>
+                  <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+                    <RiskPill risk="high">High risk</RiskPill>
+                    <span className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
+                      Confidence 0.94
+                    </span>
+                  </div>
+                  <p className="text-foreground/82 text-[0.875rem] leading-[1.65] font-light md:text-[0.9375rem]">
+                    Unlimited indemnity: covers &ldquo;any and all&rdquo; claims with no cap on
+                    liability. Market standard for your role is a cap at 1x annual fees.
+                  </p>
+                </div>
+              </div>
+
+              <div aria-hidden className="bg-line-2 hidden h-px md:block" />
+
+              <div className="hidden gap-3.5 md:flex">
+                <NoteMarker risk="med" n={2} />
+                <div>
+                  <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+                    <RiskPill risk="med">Worth a look</RiskPill>
+                    <span className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
+                      Confidence 0.88
+                    </span>
+                  </div>
+                  <p className="text-foreground/82 text-[0.9375rem] leading-[1.65] font-light">
+                    Perpetual survival. Most mutual NDAs sunset these obligations three to five
+                    years after termination.
+                  </p>
+                </div>
+              </div>
+
+              <div aria-hidden className="bg-line-2 h-px" />
+
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <RiskPill risk="low">Standard</RiskPill>
+                  <span className="text-fg-2 min-w-0 text-[0.8125rem] leading-snug font-light md:text-[0.875rem]">
+                    Rest of clause matches template library.
+                  </span>
+                </div>
+                <span className="text-fg-2 border-edge hidden flex-none border-b pb-[3px] font-mono text-[0.75rem] leading-none font-medium tracking-[0.12em] whitespace-nowrap uppercase md:inline">
+                  Suggest redline
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function ClauseCard() {
-  return (
-    <article
-      className="border-border bg-paper relative rounded-md border p-6 md:p-10"
-      style={{ boxShadow: "0 1px 0 0 oklch(0.18 0.006 50 / 4%)" }}
-    >
-      <div
-        aria-hidden
-        className="bg-paper-rule pointer-events-none absolute top-8 bottom-8 left-0 w-px"
-      />
-
-      <p className="text-caption text-muted-foreground mb-6 flex items-center gap-2 font-mono uppercase">
-        <span className="text-foreground">&sect; 8.3</span>
-        <span aria-hidden className="bg-border h-px w-5" />
-        <span>Indemnification</span>
-      </p>
-
-      <p className="font-editorial text-body-lg text-foreground leading-[1.7]">
-        Provider shall indemnify, defend, and hold harmless Client from any and all claims, losses,
-        liabilities, damages, and expenses
-        <span className="bg-risk-high-soft text-risk-high px-1">
-          {" "}
-          arising out of or in connection with{" "}
-        </span>
-        this Agreement, including but not limited to attorneys&apos; fees, regardless of cause,
-        including Client&apos;s own
-        <span className="bg-risk-high-soft text-risk-high px-1">
-          {" "}
-          negligence or willful misconduct
-        </span>
-        .
-      </p>
-    </article>
-  );
-}
-
-function Annotations() {
-  return (
-    <aside className="gap-normal flex flex-col pt-6 md:pt-10 lg:pt-10">
-      <Annotation
-        risk="high"
-        number="1"
-        title="Unlimited indemnity"
-        body="Clause covers &lsquo;any and all&rsquo; claims with no cap on liability. Market standard for your role is a cap at 1&times; annual fees."
-      />
-      <Annotation
-        risk="high"
-        number="2"
-        title="Client&rsquo;s own misconduct"
-        body="You'd be on the hook even for damages the client caused themselves. Extraordinary ask. Strike this."
-      />
-      <Annotation
-        risk="med"
-        number="3"
-        title="Attorneys&rsquo; fees included"
-        body="Not unusual, but combined with the items above, the exposure is meaningful."
-      />
-    </aside>
-  );
-}
-
-type Risk = "low" | "med" | "high";
-
-function Annotation({
-  risk,
-  number,
-  title,
-  body,
-}: {
-  risk: Risk;
-  number: string;
-  title: string;
-  body: string;
-}) {
-  const dotClass = {
-    low: "bg-risk-low",
-    med: "bg-risk-med",
-    high: "bg-risk-high",
-  }[risk];
-
-  const labelClass = {
-    low: "text-risk-low",
-    med: "text-risk-med",
-    high: "text-risk-high",
-  }[risk];
-
-  const riskLabel = {
-    low: "Low risk",
-    med: "Medium risk",
-    high: "High risk",
-  }[risk];
-
-  return (
-    <div className="group border-border hover:border-foreground/60 relative border-l pl-5 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
-      <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-caption text-muted-foreground font-mono">Note {number}</span>
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className={`inline-block size-1.5 ${dotClass}`} />
-          <span className={`text-caption font-mono font-medium uppercase ${labelClass}`}>
-            {riskLabel}
-          </span>
-        </span>
-      </div>
-      <h3
-        className="font-display text-heading-md text-foreground mb-1.5 font-medium"
-        dangerouslySetInnerHTML={{ __html: title }}
-      />
-      <p
-        className="text-body-sm text-muted-foreground"
-        dangerouslySetInnerHTML={{ __html: body }}
-      />
-    </div>
   );
 }

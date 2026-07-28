@@ -90,7 +90,7 @@ export function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <AuthInput
           label="Name"
           type="text"
@@ -133,7 +133,7 @@ export function SignupForm() {
       {formError && (
         <p
           role="alert"
-          className="text-caption text-destructive mt-5 font-mono tracking-[0.12em] uppercase"
+          className="text-destructive-ink mt-5 text-[0.875rem] leading-normal font-light"
         >
           {formError}
         </p>
@@ -142,12 +142,12 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="bg-foreground font-display text-body-sm text-background mt-8 w-full py-3 font-medium transition-transform duration-200 [transition-timing-function:var(--ease-out-strong)] hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+        className="bg-foreground text-background shadow-float-sm mt-9 w-full rounded-xs py-4 text-[0.9375rem] leading-none font-medium transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "Creating account..." : "Create account"}
       </button>
 
-      <p className="text-muted-foreground mt-4 text-center font-mono text-[11px] tracking-[0.12em] uppercase">
+      <p className="text-fg-4 mt-4 text-center text-[0.8125rem] leading-normal font-light">
         By creating an account you agree to our terms and privacy policy.
       </p>
 

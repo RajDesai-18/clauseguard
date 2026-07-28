@@ -10,8 +10,6 @@ export const metadata = {
 export default function SignupPage() {
   return (
     <AuthCard
-      sectionNumber="006"
-      sectionLabel="Sign up"
       heading="Create an account"
       subtitle="Start reviewing contracts in minutes."
       footer={

@@ -1,22 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
-import { Check, X } from "lucide-react";
 import { useContractStream } from "@/lib/hooks/use-contract-stream";
 import type { StreamStatus } from "@/lib/hooks/use-contract-stream";
 
 interface Step {
   key: StreamStatus;
   label: string;
-  caption: string;
 }
 
 const STEPS: Step[] = [
-  { key: "queued", label: "Queued", caption: "001" },
-  { key: "parsing", label: "Parse", caption: "002" },
-  { key: "analyzing", label: "Analyze", caption: "003" },
-  { key: "scoring", label: "Score", caption: "004" },
-  { key: "redlining", label: "Redline", caption: "005" },
+  { key: "queued", label: "Queued" },
+  { key: "parsing", label: "Parse" },
+  { key: "analyzing", label: "Analyze" },
+  { key: "scoring", label: "Score" },
+  { key: "redlining", label: "Redline" },
+  { key: "complete", label: "Complete" },
 ];
 
 const STEP_ORDER: StreamStatus[] = [
@@ -33,6 +32,13 @@ interface Props {
   onStatusChange?: (status: StreamStatus) => void;
 }
 
+/**
+ * Live pipeline stepper, fed by the SSE stream.
+ *
+ * Per MASTER.md this is the one place motion is not optional: the
+ * active marker pulses because that pulse is what communicates work is
+ * happening. Opacity only, never transform.
+ */
 export function ProgressTracker({ contractId, onStatusChange }: Props) {
   const stream = useContractStream(contractId);
 
@@ -46,41 +52,42 @@ export function ProgressTracker({ contractId, onStatusChange }: Props) {
   const isError = stream.status === "error";
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-baseline justify-between">
-        <p className="text-caption text-muted-foreground font-mono uppercase">Pipeline status</p>
-        <p className="text-caption text-muted-foreground font-mono">
+    <div className="bg-card border-border shadow-float-sm rounded-[2px] border">
+      <div className="border-line-2 flex items-center justify-between gap-4 border-b px-5 py-4 md:px-6">
+        <p className="text-fg-2 font-mono text-[0.625rem] leading-none font-medium tracking-[0.18em] uppercase">
+          Pipeline status
+        </p>
+        <p className="text-fg-3 font-mono text-[0.625rem] leading-none tracking-[0.14em] uppercase">
           {Math.max(stream.currentStep, 0)} / {stream.totalSteps}
         </p>
       </div>
 
-      <ol className="border-border/40 grid grid-cols-5 gap-0 border-y">
-        {STEPS.map((step, index) => {
-          const stepState = getStepState({
-            stepIndex: index,
-            currentIndex,
-            isFailed,
-            isComplete,
-          });
-          return (
-            <StepCell
-              key={step.key}
-              step={step}
-              state={stepState}
-              isLast={index === STEPS.length - 1}
-            />
-          );
-        })}
-      </ol>
+      <div className="px-5 pt-9 pb-8 md:px-6">
+        <ol className="grid grid-cols-3 gap-y-8 md:grid-cols-6">
+          {STEPS.map((step, index) => {
+            const state = getStepState({ stepIndex: index, currentIndex, isFailed, isComplete });
+            return (
+              <StepCell
+                key={step.key}
+                step={step}
+                state={state}
+                isLast={index === STEPS.length - 1}
+              />
+            );
+          })}
+        </ol>
 
-      <StatusDetail
-        status={stream.status}
-        detail={stream.detail}
-        error={stream.error}
-        isError={isError}
-        isFailed={isFailed}
-        isComplete={isComplete}
-      />
+        <div className="mt-8">
+          <StatusDetail
+            status={stream.status}
+            detail={stream.detail}
+            error={stream.error}
+            isError={isError}
+            isFailed={isFailed}
+            isComplete={isComplete}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -107,65 +114,62 @@ function getStepState({
 }
 
 function StepCell({ step, state, isLast }: { step: Step; state: StepState; isLast: boolean }) {
+  const done = state === "complete";
+
   return (
-    <li className={`relative px-4 py-5 ${isLast ? "" : "border-border/40 border-r"}`}>
-      {state === "active" && (
-        <span aria-hidden className="bg-foreground absolute inset-x-0 top-0 h-px" />
+    <li className="relative flex flex-col items-center gap-3.5 text-center">
+      {!isLast && (
+        <span
+          aria-hidden
+          className={`absolute top-[9px] left-1/2 hidden h-px w-full md:block ${
+            done ? "bg-fg-3" : "bg-border"
+          }`}
+        />
       )}
-      <div className="flex items-center gap-2">
-        <StepMarker state={state} />
-        <p className="text-caption text-muted-foreground font-mono uppercase">{step.caption}</p>
-      </div>
-      <p
-        className={`font-display mt-2 text-[15px] font-medium tracking-[-0.01em] ${
+
+      <StepMarker state={state} />
+
+      <span
+        className={`font-mono text-[0.625rem] leading-none font-medium tracking-[0.14em] uppercase ${
           state === "pending"
-            ? "text-muted-foreground/60"
+            ? "text-fg-4"
             : state === "failed"
-              ? "text-destructive"
-              : "text-foreground"
+              ? "text-destructive-ink"
+              : "text-fg-2"
         }`}
       >
         {step.label}
-      </p>
+      </span>
     </li>
   );
 }
 
 function StepMarker({ state }: { state: StepState }) {
+  const base =
+    "relative z-[2] flex size-[19px] items-center justify-center font-mono text-[0.625rem] leading-none font-medium";
+
   if (state === "complete") {
     return (
-      <span
-        aria-hidden
-        className="border-foreground bg-foreground text-background flex size-4 items-center justify-center rounded-full border"
-      >
-        <Check className="size-2.5" strokeWidth={2.5} />
+      <span aria-hidden className={`${base} bg-foreground text-background`}>
+        ✓
       </span>
     );
   }
   if (state === "failed") {
     return (
-      <span
-        aria-hidden
-        className="border-destructive bg-destructive text-background flex size-4 items-center justify-center rounded-full border"
-      >
-        <X className="size-2.5" strokeWidth={2.5} />
+      <span aria-hidden className={`${base} bg-destructive text-white`}>
+        ×
       </span>
     );
   }
   if (state === "active") {
     return (
-      <span aria-hidden className="relative flex size-4 items-center justify-center">
-        <span className="bg-foreground/30 absolute inset-0 animate-ping rounded-full" />
-        <span className="bg-foreground relative size-2 rounded-full" />
+      <span aria-hidden className={`${base} border-foreground animate-pulse border-[1.5px]`}>
+        <span className="bg-foreground size-[7px]" />
       </span>
     );
   }
-  return (
-    <span
-      aria-hidden
-      className="border-border bg-background flex size-4 items-center justify-center rounded-full border"
-    />
-  );
+  return <span aria-hidden className={`${base} border-fg-4 border`} />;
 }
 
 function StatusDetail({
@@ -185,9 +189,11 @@ function StatusDetail({
 }) {
   if (isError) {
     return (
-      <div className="border-destructive/40 bg-destructive/5 rounded-sm border px-4 py-3">
-        <p className="text-caption text-destructive mb-1 font-mono uppercase">Stream error</p>
-        <p className="text-body-sm text-foreground">
+      <div className="border-destructive/40 bg-destructive/5 rounded-[2px] border px-4 py-3.5">
+        <p className="text-destructive-ink mb-1.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase">
+          Stream error
+        </p>
+        <p className="text-foreground text-[0.875rem] font-light">
           {error ?? "Lost connection to the analysis stream."}
         </p>
       </div>
@@ -196,9 +202,11 @@ function StatusDetail({
 
   if (isFailed) {
     return (
-      <div className="border-destructive/40 bg-destructive/5 rounded-sm border px-4 py-3">
-        <p className="text-caption text-destructive mb-1 font-mono uppercase">Pipeline failed</p>
-        <p className="text-body-sm text-foreground">
+      <div className="border-destructive/40 bg-destructive/5 rounded-[2px] border px-4 py-3.5">
+        <p className="text-destructive-ink mb-1.5 font-mono text-[0.625rem] leading-none font-medium tracking-[0.16em] uppercase">
+          Pipeline failed
+        </p>
+        <p className="text-foreground text-[0.875rem] font-light">
           {detail || "Analysis didn't complete. The contract is preserved if you'd like to retry."}
         </p>
       </div>
@@ -207,19 +215,15 @@ function StatusDetail({
 
   if (isComplete) {
     return (
-      <p className="text-body-sm text-muted-foreground">
-        Analysis complete. Loading results&hellip;
-      </p>
+      <p className="text-fg-2 text-[0.875rem] font-light">Analysis complete. Loading results…</p>
     );
   }
 
   if (status === "connecting") {
     return (
-      <p className="text-body-sm text-muted-foreground">
-        Connecting to the analysis stream&hellip;
-      </p>
+      <p className="text-fg-2 text-[0.875rem] font-light">Connecting to the analysis stream…</p>
     );
   }
 
-  return <p className="text-body-sm text-muted-foreground">{detail || "Working&hellip;"}</p>;
+  return <p className="text-fg-2 text-[0.875rem] font-light">{detail || "Working…"}</p>;
 }

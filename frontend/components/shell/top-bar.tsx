@@ -2,21 +2,21 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { TopBarTitle } from "@/components/shell/top-bar-title";
+import { Logo } from "@/components/ui/logo";
 
 /**
  * Top bar for the authenticated app shell.
  *
- * 56px height (denser than marketing's 72px), sticky, NO scroll-frost.
- * The marketing nav frosts on scroll because there's a hero behind it
- * worth seeing through; here, the surface behind the bar is just the
- * tool's own content, and frosting would be theatrical.
+ * 64px, sticky, NO scroll-frost. The marketing nav frosts because there
+ * is a hero behind it worth seeing through; here the surface behind is
+ * the tool's own content and frosting would be theatrical.
+ *
+ * Mobile (< md) shows the logo and sits on --rail, since the rail is a
+ * bottom bar there and the wordmark has nowhere else to live. Desktop
+ * shows the page title on --background.
  *
  * Server Component: reads the session server-side so the avatar paints
- * immediately with real data (no skeleton flash). The dropdown and title
- * components are client islands.
- *
- * Per MASTER.md v1.2/v1.3: no Gambetta italic, no editorial decoration.
- * The bar is a thin reference strip. Restraint is the design.
+ * with real data and no skeleton flash. Title and menu are client islands.
  */
 export async function AppTopBar() {
   const session = await auth.api.getSession({
@@ -30,14 +30,20 @@ export async function AppTopBar() {
   const user = session?.user;
 
   return (
-    <header className="bg-background border-border/40 sticky top-0 z-20 h-14 border-b">
-      <div className="flex h-full items-center justify-between px-6 md:px-10">
-        <TopBarTitle />
-        <div className="flex items-center gap-3">
-          {user ? (
-            <AccountMenu name={user.name ?? ""} email={user.email} image={user.image ?? null} />
-          ) : null}
+    <header className="bg-sidebar border-border md:bg-background sticky top-0 z-20 h-14 border-b md:h-16">
+      <div className="flex h-full items-center justify-between px-[18px] md:px-10">
+        <div className="md:hidden">
+          <Logo size="md" />
         </div>
+        <div className="hidden md:block">
+          <TopBarTitle />
+        </div>
+
+        {user ? (
+          <AccountMenu name={user.name ?? ""} email={user.email} image={user.image ?? null} />
+        ) : (
+          <span />
+        )}
       </div>
     </header>
   );

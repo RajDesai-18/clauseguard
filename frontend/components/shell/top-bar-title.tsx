@@ -7,7 +7,7 @@ export function TopBarTitle() {
   const title = titleFromPath(pathname);
 
   return (
-    <h1 className="text-heading-md font-display text-foreground font-medium tracking-[-0.01em]">
+    <h1 className="font-display text-foreground text-[1.0625rem] leading-none font-medium tracking-[-0.015em]">
       {title}
     </h1>
   );
@@ -16,8 +16,8 @@ export function TopBarTitle() {
 function titleFromPath(pathname: string): string {
   if (pathname === "/dashboard") return "Dashboard";
   if (pathname === "/upload") return "Upload";
-  if (pathname.startsWith("/contract/")) return "Contract";
-  if (pathname === "/contracts") return "Contracts";
+  if (pathname === "/search") return "Search";
   if (pathname === "/settings") return "Settings";
+  if (pathname.startsWith("/contract/")) return "Contract";
   return "ClauseGuard";
 }

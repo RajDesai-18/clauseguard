@@ -66,7 +66,7 @@ export default async function AppLayout({
         <AppRail />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppTopBar />
-          <main className="flex-1 px-6 pt-8 pb-20 md:px-10 md:pt-10 md:pb-16">
+          <main className="flex-1 px-[18px] pt-[26px] pb-[104px] md:px-10 md:pt-11 md:pb-[60px]">
             <div className="mx-auto w-full max-w-[1280px]">{children}</div>
           </main>
         </div>

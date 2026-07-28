@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://clauseguard.dev"),
   title: {
-    default: "ClauseGuard — AI Contract Review for Everyone Else",
+    default: "ClauseGuard - AI Contract Review for Everyone Else",
     template: "%s · ClauseGuard",
   },
   description:
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     "risk assessment",
   ],
   openGraph: {
-    title: "ClauseGuard — AI Contract Review",
+    title: "ClauseGuard - AI Contract Review",
     description: "Instant, plain-English contract analysis with AI-suggested redlines.",
     type: "website",
   },
