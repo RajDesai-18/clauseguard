@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ContractDetailView } from "@/components/features/contract-detail-view";
+import { ContractDetailView } from "@/components/contract/contract-detail-view";
 import { ErrorState } from "@/components/system/error-state";
 import {
   ApiError,

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { SearchView } from "@/components/features/search-view";
+import { SearchView } from "@/components/search/search-view";
 import type { SearchResponse } from "@/lib/api/api-client";
 import { ApiError, UnauthorizedError } from "@/lib/api/api-client";
 
