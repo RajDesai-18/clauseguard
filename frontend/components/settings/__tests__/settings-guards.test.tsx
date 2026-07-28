@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { PasswordCard, ConnectedAccounts } from "@/components/features/settings-view";
+import { PasswordCard, ConnectedAccounts } from "@/components/settings/settings-view";
 
 // The password change path calls authClient.changePassword; the connect/
 // disconnect paths call linkSocial / unlinkAccount. Mock the client so no

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/system/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {

@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
-import { SettingsView } from "@/components/features/settings-view";
+import { SettingsView } from "@/components/settings/settings-view";
 
 export const metadata = {
   title: "Settings",

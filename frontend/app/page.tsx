@@ -4,7 +4,7 @@ import { Hero } from "@/components/sections/hero";
 import { Specimen } from "@/components/sections/specimen";
 import { Process } from "@/components/sections/process";
 import { Provenance } from "@/components/sections/provenance";
-import { MarginRule } from "@/components/margin-rule";
+import { MarginRule } from "@/components/site/margin-rule";
 
 export default function HomePage() {
   return (

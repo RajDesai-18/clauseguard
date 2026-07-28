@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { ClauseList } from "@/components/contract/clause-list";
 import type { ContractStatus } from "@/components/ui/status-badge";
 import type { StreamStatus } from "@/lib/hooks/use-contract-stream";
-import { ProgressTracker } from "@/components/features/progress-tracker";
+import { ProgressTracker } from "@/components/upload/progress-tracker";
 import { getContractClient, listClausesClient, type ClauseDetail } from "@/lib/api/api-client";
 
 const PROCESSING_STATUSES: ContractStatus[] = ["queued", "parsing", "analyzing", "scoring"];

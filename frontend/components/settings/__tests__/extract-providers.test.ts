@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { extractProviders } from "@/components/features/settings-view";
+import { extractProviders } from "@/components/settings/settings-view";
 
 describe("extractProviders", () => {
   it("reads the confirmed Better Auth shape: { data: [{ providerId }] }", () => {

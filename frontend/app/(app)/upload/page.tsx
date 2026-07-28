@@ -1,5 +1,5 @@
-import { UploadDropzone } from "@/components/features/upload-dropzone";
-import { TrialMeter } from "@/components/features/trial-meter";
+import { UploadDropzone } from "@/components/upload/upload-dropzone";
+import { TrialMeter } from "@/components/upload/trial-meter";
 
 export default function UploadPage() {
   return (
