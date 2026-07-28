@@ -171,6 +171,7 @@
      popovers, dialogs, toasts, drag states). Static cards never do. */
   --shadow-float: var(--elevation);
   --shadow-float-sm: var(--elevation-sm);
+  --shadow-float-lg: var(--elevation-lg);
 
   /* ---- Motion curves ---- */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -329,6 +330,7 @@
 
 :root {
   --radius: 0.125rem; /* 2px */
+  color-scheme: light;
 
   /* Surfaces */
   --background: #f7f5ef;
@@ -378,6 +380,7 @@
   /* Elevation: warm, never pure black. Black on ivory reads as dirt. */
   --elevation: 0 16px 36px rgba(20, 22, 19, 0.1);
   --elevation-sm: 0 8px 20px rgba(20, 22, 19, 0.07);
+  --elevation-lg: 0 30px 70px rgba(20, 22, 19, 0.12);
 
   /* Paper / document surface */
   --paper: #fffefa;
@@ -424,6 +427,8 @@
    ============================================================ */
 
 .dark {
+  color-scheme: dark;
+
   /* Surfaces */
   --background: #141613;
   --foreground: #f7f5ef;
@@ -469,6 +474,7 @@
   /* Elevation */
   --elevation: 0 18px 44px rgba(0, 0, 0, 0.45);
   --elevation-sm: 0 10px 24px rgba(0, 0, 0, 0.3);
+  --elevation-lg: 0 30px 70px rgba(0, 0, 0, 0.45);
 
   /* Paper */
   --paper: #1b1e1a;
@@ -522,6 +528,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    background: var(--background);
   }
 
   body {
@@ -557,7 +564,7 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--background);
   }
   ::-webkit-scrollbar-thumb {
     background: var(--border);
@@ -617,9 +624,60 @@
       radial-gradient(90% 42% at 50% 0%, var(--hi) 0%, transparent 70%), var(--background);
   }
 
-  /* Surface lift for raised panels. Vertical only, single hue.
-     A gradient that introduces a second hue is off system. */
+  /* Panel gradient: card settling toward the ground. Used on the
+     engineering cards. */
   .bg-lift {
-    background: linear-gradient(180deg, var(--card) 0%, var(--card-raised) 100%);
+    background: linear-gradient(180deg, var(--card) 0%, var(--background) 100%);
+  }
+
+  .bg-wash-right {
+    background: radial-gradient(100% 80% at 80% 0%, var(--card) 0%, var(--background) 60%);
+  }
+
+  /* Page-level section lift: ground rising to card. Distinct from
+     .bg-lift, which operates one surface level higher. */
+  .bg-lift-page {
+    background: linear-gradient(180deg, var(--background) 0%, var(--card) 100%);
+  }
+
+  /* Inverted band: a light strip on the dark page, dark on the light one.
+     Redefines core tokens locally so children use ordinary utilities
+     (text-foreground, text-fg-2, border-border) and simply resolve to
+     the opposite theme. */
+  .surface-invert {
+    --background: #141613;
+    --foreground: #f7f5ef;
+    --fg-2: rgba(247, 245, 239, 0.66);
+    --fg-3: rgba(247, 245, 239, 0.44);
+    --card-raised: #1e211c;
+    --border: rgba(247, 245, 239, 0.13);
+    --edge: rgba(247, 245, 239, 0.28);
+  }
+
+  .dark .surface-invert {
+    --background: #f7f5ef;
+    --foreground: #141613;
+    --fg-2: rgba(20, 22, 19, 0.7);
+    --fg-3: rgba(20, 22, 19, 0.5);
+    --card-raised: #f2efe6;
+    --border: rgba(20, 22, 19, 0.14);
+    --edge: rgba(20, 22, 19, 0.24);
+  }
+
+  /* Band gradient, one surface step. Pairs with .surface-invert. */
+  .bg-band {
+    background: linear-gradient(180deg, var(--background) 0%, var(--card-raised) 100%);
+  }
+
+  /* Hero wash: three-stop radial, deeper than .bg-wash. Marketing only.
+     Built from tokens so it themes; the design is dark-only, so the
+     light rendering is derived rather than designed. */
+  .bg-wash-hero {
+    background: radial-gradient(
+      120% 90% at 18% 0%,
+      var(--card) 0%,
+      var(--background) 55%,
+      var(--rail) 100%
+    );
   }
 }

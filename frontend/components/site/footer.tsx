@@ -1,98 +1,68 @@
 import Link from "next/link";
+import { Logo } from "@/components/ui/logo";
+
+const PRODUCT_LINKS = [
+  { href: "#how", label: "How it works" },
+  { href: "#product", label: "Sample analysis" },
+  { href: "https://github.com/RajDesai-18/clauseguard/releases", label: "Changelog" },
+] as const;
+
+const STACK = ["FastAPI · Celery", "Postgres + pgvector", "Next.js 16 · React 19"] as const;
 
 /**
- * The colophon — marketing site footer.
- * Editorial sign-off + stack credits + product/colophon columns.
+ * Marketing site footer. Sits on --rail so it recedes from the page.
  *
- * Uses solid bg-background to match the nav. The bond paper texture
- * (fixed layer in RootLayout) passes through naturally. A top dossier
- * rule at the foreground/20 tone signals the end of the document.
+ * v1's editorial apparatus (the pull quote, "Vol. 1 / Issue 4", the
+ * typeface colophon) is retired per MASTER.md v2.0. v1 also linked to
+ * five routes that do not exist; only real destinations remain.
  */
 export function SiteFooter() {
   return (
-    <footer className="border-foreground/20 relative border-t">
-      <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-y-12 px-6 py-24 pl-14 md:grid-cols-12 md:gap-x-10 md:px-10 md:pl-24 lg:py-32 xl:pl-28">
-        <div className="md:col-span-6 lg:col-span-5">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden
-              className="border-foreground inline-flex size-[18px] items-center justify-center border"
-            >
-              <span className="bg-foreground size-[5px]" />
-            </span>
-            <span className="font-display text-[15px] font-medium tracking-tight">ClauseGuard</span>
+    <footer className="border-border bg-sidebar border-t">
+      <div className="mx-auto w-full max-w-[1400px] px-5 pt-12 pb-10 md:px-10 md:pt-16 md:pb-14 lg:px-14 xl:px-18">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr] md:gap-16">
+          <div>
+            <Logo size="md" />
+            <p className="text-fg-3 mt-5 max-w-[400px] text-[0.875rem] leading-[1.7] font-light">
+              ClauseGuard is a tool, not a lawyer. Its analysis helps you understand contracts
+              faster, not replace legal advice.
+            </p>
           </div>
-          <p className="mt-normal font-editorial text-body-lg text-muted-foreground max-w-md">
-            &ldquo;Most contracts are written to be survived, not understood. We prefer the
-            latter.&rdquo;
-          </p>
-          <p className="mt-normal text-body-sm text-muted-foreground max-w-md">
-            ClauseGuard is a tool, not a lawyer. Its analysis is meant to help you understand
-            contracts faster, not to replace legal advice on consequential agreements.
-          </p>
+
+          <div>
+            <p className="text-fg-3 mb-5 font-mono text-[0.625rem] leading-none tracking-[0.2em] uppercase">
+              Product
+            </p>
+            <ul className="flex flex-col gap-3">
+              {PRODUCT_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-fg-2 hover:text-foreground text-[0.9375rem] leading-none font-light transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-fg-3 mb-5 font-mono text-[0.625rem] leading-none tracking-[0.2em] uppercase">
+              Stack
+            </p>
+            <ul className="text-fg-3 flex flex-col gap-3 text-[0.9375rem] leading-none font-light">
+              {STACK.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <FooterColumn label="Product">
-          <FooterLink href="#product">How it works</FooterLink>
-          <FooterLink href="/example">Sample analysis</FooterLink>
-          <FooterLink href="/changelog">Changelog</FooterLink>
-        </FooterColumn>
-
-        <FooterColumn label="Colophon">
-          <FooterLink href="/about">About</FooterLink>
-          <FooterLink href="/docs">Documentation</FooterLink>
-          <FooterLink href="https://github.com/RajDesai-18/clauseguard">GitHub</FooterLink>
-          <FooterLink href="/contact">Contact</FooterLink>
-        </FooterColumn>
-
-        <FooterColumn label="Stack">
-          <FooterMeta>FastAPI &middot; Celery</FooterMeta>
-          <FooterMeta>Postgres + pgvector</FooterMeta>
-          <FooterMeta>Next.js 16 &middot; React 19</FooterMeta>
-          <FooterMeta>Tailwind 4</FooterMeta>
-        </FooterColumn>
-      </div>
-
-      <div className="border-border/40 border-t">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 px-6 py-6 pl-14 md:flex-row md:items-center md:justify-between md:px-10 md:pl-24 xl:pl-28">
-          <p className="text-micro text-muted-foreground font-mono uppercase">
-            &copy; 2026 ClauseGuard &middot; Vol. 1 / Issue 4
-          </p>
-          <p className="text-micro text-muted-foreground font-mono uppercase">
-            Set in Space Grotesk, Outfit, Azeret Mono &amp; Gambetta
-          </p>
-        </div>
+        <p className="text-fg-3 mt-10 font-mono text-[0.625rem] leading-none tracking-[0.18em] uppercase md:mt-[52px]">
+          clauseguard.dev
+        </p>
       </div>
     </footer>
-  );
-}
-
-function FooterColumn({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="md:col-span-2 lg:col-span-2 lg:col-start-auto">
-      <p className="text-caption text-muted-foreground mb-5 font-mono uppercase">{label}</p>
-      <ul className="flex flex-col gap-2.5">{children}</ul>
-    </div>
-  );
-}
-
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <Link
-        href={href}
-        className="group text-body-sm text-foreground/85 hover:text-foreground inline-flex items-baseline gap-1.5 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-      >
-        <span className="group-hover:border-foreground/50 border-b border-transparent pb-0.5 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
-          {children}
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-function FooterMeta({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="text-muted-foreground font-mono text-[11px] tracking-[0.06em]">{children}</li>
   );
 }

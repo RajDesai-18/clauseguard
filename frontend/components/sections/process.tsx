@@ -1,66 +1,64 @@
-import { SectionHeader } from "@/components/ui/section-header";
+/**
+ * Landing "How it works" section.
+ *
+ * The three cells are separated by 1px gaps rendered as background
+ * bleed-through: the grid is bg-border with gap-px, cells are
+ * bg-background. Cheaper than per-cell borders and avoids doubling.
+ */
 
-const steps = [
+const STEPS = [
   {
-    no: "i",
-    title: "Upload",
-    body: "Drag a PDF or DOCX. NDAs, MSAs, SOWs, leases. Up to 10MB. No account required for your first analysis.",
+    n: "01",
+    title: "Upload it",
+    body: "PDF or DOCX, parsed and split into clauses.",
   },
   {
-    no: "ii",
-    title: "Parse",
-    body: "Structure is preserved. Clauses are extracted by type — indemnity, termination, IP, confidentiality, auto-renewal.",
+    n: "02",
+    title: "Watch it read",
+    body: "Live progress as every clause is classified and scored, usually under a minute.",
   },
   {
-    no: "iii",
-    title: "Analyze",
-    body: "Each clause is compared to market-standard language. Risk is assigned, confidence is reported, and the reasoning is shown.",
+    n: "03",
+    title: "Send the redlines",
+    body: "Plain-English explanations and suggested revisions, exportable as a Word doc.",
   },
-  {
-    no: "iv",
-    title: "Redline",
-    body: "For risky clauses, you get a suggested revision in plain English and a side-by-side diff you can export to DOCX.",
-  },
-];
+] as const;
 
 export function Process() {
   return (
-    <section
-      id="process"
-      className="border-border/50 relative scroll-mt-20 border-t px-6 py-32 pl-14 md:px-10 md:py-40 md:pl-24 lg:py-48 xl:py-56 xl:pl-28"
-    >
-      <div className="mx-auto max-w-[1200px]">
-        <SectionHeader number="003" label="The procedure" className="mb-tight" />
+    <section id="how" className="border-border border-b">
+      <div className="mx-auto w-full max-w-[1400px] px-5 pt-[52px] pb-[56px] md:px-10 md:pt-[80px] md:pb-[88px] lg:px-14 xl:px-18 xl:pt-[104px] xl:pb-[110px]">
+        <p className="text-fg-2 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.2em] uppercase">
+          How it works
+        </p>
 
-        <h2 className="mb-loose font-display text-display-lg max-w-3xl font-medium text-balance">
-          Four stages, <span className="font-editorial">about a minute</span>, from upload to
-          redline.
+        <h2 className="font-display text-display-1 mt-3.5 mb-[26px] max-w-[640px] font-medium md:mt-4 md:mb-14">
+          Three steps, about a minute.
         </h2>
 
-        <ol className="grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-10">
-          {steps.map((step) => (
-            <li key={step.no} className="group relative">
-              <div className="mb-5 flex items-center gap-4">
-                <span className="text-caption text-muted-foreground group-hover:text-foreground font-mono uppercase transition-colors duration-200">
-                  Step {step.no}
-                </span>
-                <span
-                  aria-hidden
-                  className="bg-border group-hover:bg-foreground h-px flex-1 transition-[background-color,height] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:h-[2px]"
-                />
-              </div>
-
-              <h3 className="mb-tight font-display text-heading-lg text-foreground font-medium">
+        <div className="bg-border border-border grid grid-cols-1 gap-px border-t border-b md:grid-cols-3">
+          {STEPS.map((step) => (
+            <div
+              key={step.n}
+              className="bg-background px-[18px] py-7 md:px-10 md:pt-[38px] md:pb-11"
+            >
+              <p className="text-fg-3 font-mono text-[0.6875rem] leading-none tracking-[0.18em]">
+                {step.n}
+              </p>
+              <h3 className="font-display text-display-4 mt-4 mb-3 font-medium md:mt-6 md:mb-3.5">
                 {step.title}
-                <span aria-hidden className="text-muted-foreground/40 ml-1">
-                  .
-                </span>
               </h3>
-
-              <p className="text-body-sm text-muted-foreground">{step.body}</p>
-            </li>
+              <p className="text-fg-2 text-[0.9375rem] leading-[1.7] font-light md:text-[1rem]">
+                {step.body}
+              </p>
+            </div>
           ))}
-        </ol>
+        </div>
+
+        <p className="text-fg-3 mt-7 max-w-[660px] text-[0.9375rem] leading-[1.75] font-light md:mt-[38px] md:text-[1rem]">
+          Your first two analyses are on us. After that, bring your own OpenAI key and analyze
+          without limits, encrypted, removable anytime, billed by OpenAI to you.
+        </p>
       </div>
     </section>
   );

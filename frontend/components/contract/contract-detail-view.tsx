@@ -127,7 +127,7 @@ export function ContractDetailView({ contract: initialContract, clauses: initial
       <header className="space-y-4">
         <Link
           href="/dashboard"
-          className="text-caption text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-mono uppercase transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          className="text-caption text-muted-foreground hover:text-foreground ease-out-strong inline-flex items-center gap-1.5 font-mono uppercase transition-colors duration-150"
         >
           <ArrowLeft className="size-3.5" strokeWidth={1.5} />
           Dashboard
